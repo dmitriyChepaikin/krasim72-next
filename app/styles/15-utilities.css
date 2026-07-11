@@ -1,0 +1,27 @@
+/* ============================================
+   Reduced motion + accessibility utilities
+   ============================================ */
+
+@media(prefers-reduced-motion:reduce) {
+  * {
+    transition: none!important;
+    animation: none!important;
+    scroll-behavior: auto!important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .custom-select__menu {
+    transform: none!important;
+  }
+
+  .gallery-lightbox,
+  .gallery-lightbox__panel,
+  .callback-modal,
+  .callback-modal__panel {
+    animation: none!important;
+  }
+}

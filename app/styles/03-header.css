@@ -1,0 +1,116 @@
+/* ========================
+   Header
+   ======================== */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid rgba(22,23,21,.08);
+  background: rgba(243,241,234,.92);
+  backdrop-filter: blur(18px);
+}
+
+.header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: 82px;
+}
+
+.logo {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.logo__wordmark {
+  width: 214px;
+  height: auto;
+  object-fit: contain;
+}
+
+.logo__compact {
+  display: none;
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+}
+
+.footer .logo {
+  width: max-content;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.footer .logo__wordmark {
+  width: 220px;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: .84rem;
+  font-weight: 750;
+}
+
+.nav>a:not(.button) {
+  transition: .2s;
+}
+
+.nav>a:not(.button):hover {
+  color: var(--orange);
+}
+
+.nav__phone {
+  margin-left: 4px;
+  white-space: nowrap;
+}
+
+.nav .button--small {
+  padding: 14px 20px;
+  background: var(--acid);
+  color: var(--ink);
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(125,160,0,.18);
+}
+
+.nav .button--small:hover {
+  background: var(--orange);
+  color: #fff;
+}
+
+.header__compact-cta {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 17px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--acid);
+  color: var(--ink);
+  font-size: .8rem;
+  font-weight: 900;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .2s,background-color .2s;
+  box-shadow: 0 8px 24px rgba(125,160,0,.18);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.header__compact-cta:hover {
+  background: var(--orange);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.header__compact-cta:focus-visible,
+.menu:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}

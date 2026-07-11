@@ -1,0 +1,20 @@
+/* ==========================================================================
+   Global stylesheet entry point
+   Polimernye Pokrytiya — import order preserves cascade (do not reorder).
+   ========================================================================== */
+
+@import "./styles/01-tokens.css";
+@import "./styles/02-base.css";
+@import "./styles/03-header.css";
+@import "./styles/04-hero.css";
+@import "./styles/05-layout.css";
+@import "./styles/06-components.css";
+@import "./styles/07-gallery.css";
+@import "./styles/08-site-chrome.css";
+@import "./styles/09-pages.css";
+@import "./styles/10-forms.css";
+@import "./styles/11-calculator.css";
+@import "./styles/12-cta-overrides.css";
+@import "./styles/13-responsive.css";
+@import "./styles/14-modals.css";
+@import "./styles/15-utilities.css";

@@ -1,0 +1,20 @@
+/* ========================
+   Design tokens
+   ======================== */
+
+:root {
+  --acid: #d7ff43;
+  --ease-out: cubic-bezier(.2,.8,.2,1);
+  --ink: #161715;
+  --line: #d8d7cf;
+  --motion-base: 220ms;
+  --motion-fast: 160ms;
+  --motion-slow: 280ms;
+  --muted: #656962;
+  --orange: #ff5b2e;
+  --paper: #f3f1ea;
+  --radius: 22px;
+  --shadow: 0 24px 80px rgba(22,23,21,.12);
+  --title-desc-gap: 15px;
+  --white: #fff;
+}

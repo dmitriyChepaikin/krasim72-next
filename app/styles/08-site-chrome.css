@@ -1,0 +1,244 @@
+/* ===============================================
+   CTA band, footer, messengers, quick contact
+   =============================================== */
+
+.cta-band {
+  padding: 56px 0;
+  background: var(--orange);
+  color: #fff;
+}
+
+.cta-band__inner {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.cta-band h2 {
+  margin-bottom: 0;
+}
+
+.cta-band p {
+  max-width: 570px;
+  color: rgba(255,255,255,.8);
+}
+
+.cta-band__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+.cta-band__actions>a:not(.button) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+}
+
+.footer {
+  padding: 72px 0 25px;
+  background: #10110f;
+  color: #b8bbb4;
+}
+
+.footer__grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr 1.2fr;
+  gap: 40px;
+}
+
+.footer__grid>div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.footer small {
+  margin-bottom: 8px;
+  color: #686b65;
+  letter-spacing: .14em;
+}
+
+.footer a:hover {
+  color: var(--acid);
+}
+
+.footer__phone {
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.footer__bottom {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 60px;
+  padding-top: 24px;
+  border-top: 1px solid #2e302c;
+  font-size: .78rem;
+}
+
+.messenger-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.messenger-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  font-size: .78rem;
+  font-weight: 800;
+  transition: transform .2s,background-color .2s;
+}
+
+.messenger-links a:hover {
+  transform: translateY(-2px);
+}
+
+.messenger-links a:focus-visible,
+.quick-contact summary:focus-visible,
+.quick-contact__phone:focus-visible {
+  outline: 3px solid var(--acid);
+  outline-offset: 3px;
+}
+
+.messenger-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(0,0,0,.12);
+}
+
+.messenger-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.messenger-icon--whatsapp {
+  background: #24b65a;
+}
+
+.messenger-icon--telegram {
+  background: #269ed8;
+}
+
+.messenger-icon--viber {
+  background: #7360f2;
+}
+
+.messenger-links--header {
+  flex-wrap: nowrap;
+  gap: 5px;
+}
+
+.messenger-links--header .messenger-name {
+  display: none;
+}
+
+.messenger-links--header .messenger-icon {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+.messenger-links--header .messenger-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.contact-messengers {
+  padding-top: 28px;
+}
+
+.contact-messengers>small {
+  display: block;
+  margin-bottom: 14px;
+  color: #8f928c;
+  letter-spacing: .12em;
+}
+
+.contact-messengers .messenger-name {
+  color: #fff;
+}
+
+.cta-band .messenger-icon {
+  border: 1px solid rgba(255,255,255,.35);
+}
+
+.form-success .messenger-links {
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.quick-contact {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 45;
+}
+
+.quick-contact summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 18px;
+  border-radius: 99px;
+  background: var(--acid);
+  color: var(--ink);
+  font-weight: 900;
+  list-style: none;
+  cursor: pointer;
+  box-shadow: 0 15px 45px rgba(0,0,0,.24);
+}
+
+.quick-contact summary::-webkit-details-marker {
+  display: none;
+}
+
+.quick-contact[open]>div {
+  position: absolute;
+  right: 0;
+  bottom: 62px;
+  width: 190px;
+  padding: 14px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.messenger-links--quick {
+  flex-direction: column;
+}
+
+.messenger-links--quick a {
+  width: 100%;
+  padding: 6px;
+  border-radius: 10px;
+}
+
+.messenger-links--quick a:hover {
+  background: var(--paper);
+}
+
+.quick-contact__phone {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 8px;
+  padding: 13px 6px 4px;
+  border-top: 1px solid var(--line);
+  font-size: .78rem;
+  font-weight: 800;
+}

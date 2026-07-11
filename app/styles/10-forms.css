@@ -1,0 +1,277 @@
+/* ===============================================
+   Forms — lead, cooperation, uploads, selects
+   =============================================== */
+
+.lead-form {
+  min-width: 0;
+  padding: 40px;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.lead-form h2 {
+  font-size: 2.5rem;
+}
+
+.lead-form>p {
+  color: var(--muted);
+}
+
+.lead-form label {
+  display: block;
+  margin: 17px 0;
+}
+
+.lead-form label span {
+  display: block;
+  margin-bottom: 7px;
+  font-size: .76rem;
+  font-weight: 800;
+}
+
+.lead-form input,
+.lead-form textarea,
+.lead-form select {
+  width: 100%;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f9f8f4;
+  color: var(--ink);
+  outline: none;
+}
+
+.lead-form input:focus,
+.lead-form textarea:focus,
+.lead-form select:focus {
+  border-color: var(--orange);
+}
+
+.lead-form textarea {
+  resize: vertical;
+}
+
+.lead-form .file-field input {
+  padding: 11px;
+  background: #fff;
+}
+
+.lead-form .file-field small {
+  margin-top: 5px;
+  text-align: left;
+}
+
+.lead-form .consent-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.lead-form .consent-field input {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--orange);
+}
+
+.lead-form .consent-field span {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.lead-form .button {
+  width: 100%;
+  margin-top: 7px;
+}
+
+.lead-form small {
+  display: block;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: .68rem;
+  text-align: center;
+}
+
+.form-success {
+  padding: 60px 10px;
+  text-align: center;
+}
+
+.form-success span {
+  display: grid;
+  place-items: center;
+  width: 55px;
+  height: 55px;
+  margin: auto auto 20px;
+  border-radius: 50%;
+  background: var(--acid);
+}
+
+.form-success strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.form-success p {
+  color: var(--muted);
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: minmax(280px,.8fr) minmax(0,1.2fr);
+  gap: 56px;
+}
+
+.content-grid h2 {
+  position: sticky;
+  top: 130px;
+  align-self: start;
+  font-size: clamp(2.2rem,3.8vw,4rem);
+}
+
+.prose {
+  max-width: 760px;
+}
+
+.prose p {
+  max-width: 70ch;
+  color: var(--muted);
+  font-size: 1.08rem;
+}
+
+.value-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 22px;
+  grid-auto-rows: 1fr;
+}
+
+.value-card {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.value-card span {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  margin-bottom: 36px;
+  border-radius: 14px;
+  background: var(--acid);
+}
+
+.contacts-grid {
+  display: grid;
+  grid-template-columns: minmax(320px,.85fr) minmax(0,1.15fr);
+  align-items: stretch;
+  gap: 28px;
+}
+
+.contacts-card {
+  min-width: 0;
+  padding: 45px;
+  border-radius: 28px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.contact-row {
+  padding: 24px 0;
+  border-bottom: 1px solid #383a36;
+}
+
+.contact-row small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 7px;
+  color: #8f928c;
+}
+
+.contact-row a,
+.contact-row strong {
+  font-family: var(--font-display);
+  font-size: clamp(1rem,1.6vw,1.25rem);
+  overflow-wrap: anywhere;
+}
+
+.map {
+  position: relative;
+  min-height: 620px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #dfe2dc;
+}
+
+.map iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 620px;
+  border: 0;
+}
+
+.map__fallback {
+  position: absolute;
+  bottom: 18px;
+  left: 18px;
+  z-index: 2;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: #fff;
+  font-size: .78rem;
+  font-weight: 800;
+  box-shadow: var(--shadow);
+}
+
+.map__fallback:hover {
+  color: var(--orange);
+}
+
+.map__label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: max-content;
+  max-width: 220px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  transform: translate(18px,-110%);
+  box-shadow: 0 12px 35px rgba(22,23,21,.22);
+  pointer-events: none;
+}
+
+.map__label:before {
+  content: "";
+  position: absolute;
+  bottom: 12px;
+  left: -8px;
+  border-width: 7px 9px 7px 0;
+  border-style: solid;
+  border-color: transparent #fff transparent transparent;
+}
+
+.map__label strong,
+.map__label span {
+  display: block;
+}
+
+.map__label strong {
+  font-family: var(--font-display);
+  font-size: .74rem;
+}
+
+.map__label span {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: .68rem;
+}
