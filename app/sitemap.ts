@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { services } from "@/lib/content";
 import { works } from "@/lib/works";
 
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://krasim72.ru";
   const staticPages = [
