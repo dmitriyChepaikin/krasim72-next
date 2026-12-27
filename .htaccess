@@ -1,0 +1,29 @@
+# Сопровождение статического экспорта Next.js (папка out/) на Apache-хостинге.
+DirectoryIndex index.html
+Options -Indexes
+ErrorDocument 404 /404.html
+
+# Старые адреса сайта — раньше это был redirects() в next.config.mjs.
+<IfModule mod_alias.c>
+  RedirectMatch 301 ^/tseni/?$ /stoimost.html
+  RedirectMatch 301 ^/aktsii-i-skidki/?$ /stoimost.html#promotions
+  RedirectMatch 301 ^/uslugi/obrabotka/?$ /uslugi/peskostrujnaya-obrabotka.html
+  RedirectMatch 301 ^/o-nas/company/?$ /o-nas.html
+  RedirectMatch 301 ^/privacy-policy/?$ /politika.html
+  RedirectMatch 301 ^/uslugi/pokraska-diskov/color/?$ /info/palitra.html
+  # Служебная папка логов send.php наружу не отдаётся.
+  RedirectMatch 404 ^/send-logs/
+</IfModule>
+
+# Статический экспорт: /uslugi/pokraska-diskov → uslugi/pokraska-diskov.html
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^ %{REQUEST_URI}.html [L]
+</IfModule>
+
+<FilesMatch "\.(log|ini)$">
+  Require all denied
+</FilesMatch>

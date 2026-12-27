@@ -1,32 +1,25 @@
 import { formatPhoneForSubmit, normalizeContactForSubmit } from "@/lib/phone-mask";
-import { TILDA_SUCCESS_MESSAGES } from "@/lib/tilda-forms";
 
 export type FormSubmitResult = { ok: true } | { ok: false; error: string };
 
-export { TILDA_SUCCESS_MESSAGES };
+// Сообщения об успехе — те же, что показывали формы раньше.
+export const SUCCESS_MESSAGES = {
+  callback: "Спасибо за ваше обращение! Наши менеджеры свяжутся с вами в ближайшее время",
+  lead: "Спасибо за ваше обращение! Наши менеджеры свяжутся с вами в ближайшее время",
+  cooperation: "Спасибо за ваше обращение! Наши менеджеры свяжутся с вами в ближайшее время",
+  director: "Спасибо! Ваше сообщение было отправлено руководителю",
+} as const;
 
-async function postJson(url: string, payload: Record<string, string>): Promise<FormSubmitResult> {
-  try {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const data = (await response.json().catch(() => ({}))) as { error?: string };
-    if (!response.ok) {
-      return { ok: false, error: data.error || "Не удалось отправить форму. Попробуйте позже." };
-    }
-    return { ok: true };
-  } catch {
-    return { ok: false, error: "Не удалось связаться с сервером. Проверьте интернет и попробуйте снова." };
-  }
-}
+// Приёмник заявок: send.php в корне хостинга (ложится в out/ при сборке).
+// Переменной NEXT_PUBLIC_FORM_ENDPOINT адрес можно переопределить,
+// например для локальной проверки: http://127.0.0.1:8098/send.php
+const FORM_ENDPOINT = process.env.NEXT_PUBLIC_FORM_ENDPOINT ?? "/send.php";
 
-async function postFormData(url: string, formData: FormData): Promise<FormSubmitResult> {
+async function postFormData(payload: FormData): Promise<FormSubmitResult> {
   try {
-    const response = await fetch(url, {
+    const response = await fetch(FORM_ENDPOINT, {
       method: "POST",
-      body: formData,
+      body: payload,
     });
     const data = (await response.json().catch(() => ({}))) as { error?: string };
     if (!response.ok) {
@@ -40,27 +33,30 @@ async function postFormData(url: string, formData: FormData): Promise<FormSubmit
 
 export async function submitDirectorForm(form: HTMLFormElement): Promise<FormSubmitResult> {
   const data = new FormData(form);
-  return postJson("/api/director", {
-    name: String(data.get("name") ?? "").trim(),
-    reason: String(data.get("reason") ?? "").trim(),
-    comment: String(data.get("comment") ?? "").trim(),
-  });
+  const payload = new FormData();
+  payload.set("form", "director");
+  payload.set("name", String(data.get("name") ?? "").trim());
+  payload.set("reason", String(data.get("reason") ?? "").trim());
+  payload.set("comment", String(data.get("comment") ?? "").trim());
+  return postFormData(payload);
 }
 
 export async function submitCallbackForm(form: HTMLFormElement): Promise<FormSubmitResult> {
   const data = new FormData(form);
-  return postJson("/api/callback", {
-    name: String(data.get("name") ?? "").trim(),
-    phone: formatPhoneForSubmit(String(data.get("phone") ?? "").trim()),
-  });
+  const payload = new FormData();
+  payload.set("form", "callback");
+  payload.set("name", String(data.get("name") ?? "").trim());
+  payload.set("phone", formatPhoneForSubmit(String(data.get("phone") ?? "").trim()));
+  return postFormData(payload);
 }
 
 export async function submitCooperationForm(form: HTMLFormElement): Promise<FormSubmitResult> {
   const data = new FormData(form);
-  return postJson("/api/cooperation", {
-    name: String(data.get("name") ?? "").trim(),
-    phone: formatPhoneForSubmit(String(data.get("phone") ?? "").trim()),
-  });
+  const payload = new FormData();
+  payload.set("form", "cooperation");
+  payload.set("name", String(data.get("name") ?? "").trim());
+  payload.set("phone", formatPhoneForSubmit(String(data.get("phone") ?? "").trim()));
+  return postFormData(payload);
 }
 
 export async function submitLeadForm(
@@ -69,11 +65,12 @@ export async function submitLeadForm(
 ): Promise<FormSubmitResult> {
   const data = new FormData(form);
   const payload = new FormData();
-  payload.append("variant", variant);
-  payload.append("name", String(data.get("name") ?? "").trim());
-  payload.append("contact", normalizeContactForSubmit(String(data.get("contact") ?? "").trim()));
-  payload.append("service", String(data.get("service") ?? "").trim());
-  payload.append("description", String(data.get("description") ?? "").trim());
+  payload.set("form", "lead");
+  payload.set("variant", variant);
+  payload.set("name", String(data.get("name") ?? "").trim());
+  payload.set("contact", normalizeContactForSubmit(String(data.get("contact") ?? "").trim()));
+  payload.set("service", String(data.get("service") ?? "").trim());
+  payload.set("description", String(data.get("description") ?? "").trim());
 
   const fileInput = form.querySelector<HTMLInputElement>('input[type="file"][name="file"]');
   const files = fileInput?.files;
@@ -83,5 +80,5 @@ export async function submitLeadForm(
     }
   }
 
-  return postFormData("/api/lead", payload);
+  return postFormData(payload);
 }

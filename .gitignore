@@ -49,3 +49,7 @@ Thumbs.db
 
 # TypeScript incremental (cache)
 tsconfig.tsbuildinfo
+
+# Скрипт заявок: локальная конфигурация с паролем SMTP и папка логов
+send.config.php
+send-logs/

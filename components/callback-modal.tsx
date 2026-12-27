@@ -4,7 +4,7 @@ import { Check, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { isBodyScrollLocked, lockBodyScrollAt, unlockBodyScroll } from "@/lib/body-scroll-lock";
-import { submitCallbackForm, TILDA_SUCCESS_MESSAGES } from "@/lib/form-submit";
+import { submitCallbackForm, SUCCESS_MESSAGES } from "@/lib/form-submit";
 import { ConsentField } from "@/components/consent-field";
 import { PhoneInput } from "@/components/phone-input";
 import { FormError } from "@/components/form-error";
@@ -43,7 +43,7 @@ function CallbackForm() {
           <span>
             <Check />
           </span>
-          <strong>{TILDA_SUCCESS_MESSAGES.callback}</strong>
+          <strong>{SUCCESS_MESSAGES.callback}</strong>
         </div>
       ) : (
         <>

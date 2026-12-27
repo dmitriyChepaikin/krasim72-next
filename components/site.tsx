@@ -7,7 +7,7 @@ import { CallbackModal } from "@/components/callback-modal";
 import { FaTelegramPlane, FaViber, FaWhatsapp } from "react-icons/fa";
 import { nav, footerServices } from "@/lib/content";
 import { companyLinks, infoHubLinks, maxMessengerHref } from "@/lib/site-data";
-import { submitCooperationForm, submitDirectorForm, submitLeadForm, TILDA_SUCCESS_MESSAGES } from "@/lib/form-submit";
+import { submitCooperationForm, submitDirectorForm, submitLeadForm, SUCCESS_MESSAGES } from "@/lib/form-submit";
 import { ConsentField } from "@/components/consent-field";
 import { CustomSelect } from "@/components/custom-select";
 import { ContactInput } from "@/components/contact-input";
@@ -392,7 +392,7 @@ export function DirectorForm() {
       {sent ? (
         <div className="form-success">
           <span><Check /></span>
-          <strong>{TILDA_SUCCESS_MESSAGES.director}</strong>
+          <strong>{SUCCESS_MESSAGES.director}</strong>
         </div>
       ) : (
         <>
@@ -432,7 +432,7 @@ export function CooperationForm() {
       {sent ? (
         <div className="form-success">
           <span><Check /></span>
-          <strong>{TILDA_SUCCESS_MESSAGES.cooperation}</strong>
+          <strong>{SUCCESS_MESSAGES.cooperation}</strong>
         </div>
       ) : (
         <>
@@ -497,7 +497,7 @@ export function LeadForm({
       }}
     >
       {sent ? (
-        <div className="form-success"><span><Check /></span><strong>{TILDA_SUCCESS_MESSAGES.lead}</strong></div>
+        <div className="form-success"><span><Check /></span><strong>{SUCCESS_MESSAGES.lead}</strong></div>
       ) : (
         <>
           {!compact && <><span className="eyebrow">БЫСТРАЯ ОЦЕНКА</span><h2>Узнайте стоимость<br />за 15 минут</h2><p>Пришлите параметры изделия - технолог рассчитает цену и срок.</p></>}
