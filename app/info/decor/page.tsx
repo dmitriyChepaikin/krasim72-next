@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { CtaBand } from "@/components/site";
 import { CatalogIntro, DecorPreviewStrip } from "@/components/catalog-intro";
 import { DecorCatalogGrid } from "@/components/decor-catalog";
 import { decorCatalog } from "@/lib/site-data";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Каталог декоров",
   description: "Декоративные плёнки под дерево и камень для порошковой сублимации металла в Тюмени.",
-};
+  path: "/info/decor",
+});
 
 const previewItems = decorCatalog.filter((item) => item.group === "wood").slice(0, 4).map((item) => ({
   name: item.name,
@@ -19,7 +20,7 @@ export default function DecorPage() {
   return (
     <>
       <CatalogIntro
-        crumbs={[{ label: "Главная", href: "/" }, { label: "Информация", href: "/info" }, { label: "Каталог декоров" }]}
+        crumbs={[{ label: "Главная", href: "/" }, { label: "Информация", href: "/info" }, { label: "Каталог декоров", href: "/info/decor" }]}
         eyebrow="ДЕКОРИРОВАНИЕ"
         title={["Каталог", "декоров"]}
         lead="Древесные и каменные плёнки для сублимации профиля и металлоизделий. Выберите декор по образцу или номеру в каталоге."

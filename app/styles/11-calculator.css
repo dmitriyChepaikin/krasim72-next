@@ -815,3 +815,8 @@ textarea {
     transform: none;
   }
 }
+/* Расшифровка сложности формы под выпадающим списком */
+.calculator-help {
+  max-width: 46ch;
+  line-height: 1.4;
+}

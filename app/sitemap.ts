@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { services } from "@/lib/content";
+import { works } from "@/lib/works";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://krasim72.ru";
@@ -37,6 +38,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.9,
+    })),
+    // Страницы работ портфолио
+    ...works.map(({ slug }) => ({
+      url: `${base}/photo/${slug}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
     })),
   ];
 }

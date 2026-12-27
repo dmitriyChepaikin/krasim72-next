@@ -1,22 +1,24 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Calculator, CreditCard, Receipt, Tags } from "lucide-react";
 import { CostCalculator } from "@/components/calculator";
 import { CtaBand } from "@/components/site";
 import { CatalogIntro, IconPreviewStrip } from "@/components/catalog-intro";
 import { PriceCardGroups } from "@/components/price-cards";
+import { formatPrice, prices } from "@/lib/pricing";
+import { pageMetadata } from "@/lib/seo";
 import { priceGroups, promotions, verifiedFacts } from "@/lib/site-data";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Калькулятор стоимости порошковой покраски",
-  description: "Предварительный расчёт и полный прайс порошковой покраски металла, профиля, дисков, ограждений и пескоструя в Тюмени.",
-};
+  description: "Прайс порошковой покраски в Тюмени: цены на металл, профиль, диски, ограждения, декор и пескоструй, онлайн-калькулятор и скидки за объём.",
+  path: "/stoimost",
+});
 
 export default function CostPage() {
   return (
     <>
       <CatalogIntro
-        crumbs={[{ label: "Главная", href: "/" }, { label: "Стоимость" }]}
+        crumbs={[{ label: "Главная", href: "/" }, { label: "Стоимость", href: "/stoimost" }]}
         eyebrow="СТОИМОСТЬ"
         title={["Сколько стоит", "покраска"]}
         lead="Предварительный расчёт по базовым тарифам. Итоговую смету подготовим после фото, чертежа или осмотра."
@@ -53,7 +55,7 @@ export default function CostPage() {
           <div className="prose surface-panel">
             <span className="eyebrow">УСЛОВИЯ РАСЧЁТА</span>
             <p>Площадь профиля считается как периметр сечения, умноженный на длину. Ограждения - с двух сторон; для частой решётки возможен коэффициент сложности.</p>
-            <p>При площади 100–250 м² - скидка 10%, свыше 250 м² - индивидуально. Профиль от 40 ₽/п. м. - уточняйте по спецификации.</p>
+            <p>При площади {prices.volumeDiscount.from}–{prices.volumeDiscount.to} м² - скидка {prices.volumeDiscount.percent}%, свыше {prices.volumeDiscount.to} м² - индивидуально. Профиль - от {formatPrice(prices.linearMetre)} ₽/п. м., точную цену уточняйте по спецификации.</p>
             <p>Подробности по гарантии и доставке - в <Link href="/info/warranty">гарантийных обязательствах</Link> и <Link href="/info/dostavka">разделе оплаты</Link>.</p>
           </div>
         </div>

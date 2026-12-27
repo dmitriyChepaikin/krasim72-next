@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Building2, Clock, Handshake, Percent, ShieldCheck, Truck } from "lucide-react";
 import { CooperationForm, CtaBand } from "@/components/site";
@@ -19,10 +19,11 @@ import {
   verifiedFacts,
 } from "@/lib/site-data";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Сотрудничество",
   description: "Партнёрская программа, скидки, приоритет в очереди и 3 года гарантии для постоянных клиентов.",
-};
+  path: "/o-nas/sotrudnichestvo",
+});
 
 const advantageIcons = [Percent, Clock, Truck, Handshake, ShieldCheck, Building2, Truck] as const;
 
@@ -30,7 +31,7 @@ export default function CooperationPage() {
   return (
     <>
       <CatalogIntro
-        crumbs={[{ label: "Главная", href: "/" }, { label: "Компания", href: "/o-nas" }, { label: "Сотрудничество" }]}
+        crumbs={[{ label: "Главная", href: "/" }, { label: "Компания", href: "/o-nas" }, { label: "Сотрудничество", href: "/o-nas/sotrudnichestvo" }]}
         eyebrow="ПАРТНЁРСТВО"
         title={["Сотрудничество", "для бизнеса"]}
         lead="Не важно, в какой сфере вы работаете - предложим индивидуальные условия порошковой покраски и декорирования для постоянных партнёров."

@@ -149,6 +149,15 @@
     min-height: 230px;
   }
 
+  .step--clip {
+    grid-template-columns: 90px 200px 1fr 140px;
+  }
+
+  .step__clip {
+    width: 140px;
+    height: 79px;
+  }
+
   .page-hero {
     padding: 36px 0 24px;
   }
@@ -205,7 +214,6 @@
     grid-column: span 6;
   }
 
-  .about-grid,
   .service-detail {
     gap: 45px;
   }
@@ -414,27 +422,21 @@
     min-height: auto;
   }
 
-  .about-grid,
   .content-grid,
   .contacts-grid {
     grid-template-columns: 1fr;
   }
 
-  .about-media img {
-    height: 460px;
+  .about-film__note {
+    display: none;
   }
 
-  .about-media__note {
-    right: 12px;
+  .about .section__head {
+    margin-bottom: 32px;
   }
 
-  .about-copy {
-    min-width: 0;
-  }
-
-  .stats {
-    min-width: 0;
-    margin: 24px 0;
+  .about .stats {
+    margin-top: 32px;
   }
 
   .stat {
@@ -443,8 +445,8 @@
     overflow: visible;
   }
 
-  .stat:nth-child(even) {
-    padding: 16px 14px;
+  .stat:nth-child(odd) {
+    padding-left: 14px;
   }
 
   .stat strong {
@@ -467,6 +469,14 @@
 
   .step p {
     grid-column: 2;
+  }
+
+  .step__clip {
+    grid-column: 2;
+    width: min(100%,240px);
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin-top: 14px;
   }
 
   .works-grid {
@@ -518,7 +528,7 @@
   }
 
   .service-hero {
-    padding: 12px 0 64px;
+    padding: 12px 0 48px;
   }
 
   .service-hero__media {
@@ -746,6 +756,62 @@
 }
 
 @media(max-width:600px) {
+  .film__ui {
+    padding: 28px 10px 10px;
+  }
+
+  .film__bar {
+    height: 24px;
+    margin-bottom: 2px;
+  }
+
+  .film__track,
+  .film__buffered,
+  .film__played {
+    height: 5px;
+  }
+
+  .film__controls {
+    gap: 8px;
+  }
+
+  .film__controls button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .film__controls .film__expand {
+    width: 40px;
+    padding: 0;
+  }
+
+  .film__expand span {
+    display: none;
+  }
+
+  .film__time {
+    padding: 0 2px 0 4px;
+    font-size: .74rem;
+  }
+
+  .film__start {
+    gap: 8px;
+    padding: 11px 16px 11px 14px;
+    font-size: .84rem;
+  }
+
+  .film__start svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .film__chip {
+    top: 10px;
+    left: 10px;
+    padding: 6px 10px;
+    letter-spacing: .05em;
+  }
+
   .hero__calculate {
     width: 100%;
     min-width: 0;
@@ -813,6 +879,14 @@
 @media(max-width:1024px) {
   .container--gallery {
     width: calc(100% - 32px);
+  }
+
+  .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stat:nth-child(odd) {
+    padding-left: 0;
   }
 
   .gallery-grid {
@@ -1025,5 +1099,195 @@
 
   .faq .section__head {
     grid-template-columns: 1fr;
+  }
+}
+/* ==========================================
+   SEO-блоки: карточки работ, преимущества, мини-палитра, кейсы, реквизиты
+   ========================================== */
+
+@media(max-width:1050px) {
+  .works-cards,
+  .benefit-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .ral-mini {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+
+  .work-case {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .about-photos {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:780px) {
+  .works-cards,
+  .benefit-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ral-mini {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 10px;
+  }
+
+  .work-card__body {
+    padding: 16px 18px 18px;
+  }
+
+  .work-slider__track {
+    gap: 14px;
+  }
+
+  .work-slider__nav {
+    justify-content: flex-start;
+  }
+
+  .work-gallery__main {
+    border-radius: 20px;
+    aspect-ratio: 4 / 3;
+  }
+
+  .reviews-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .reviews-meta--hero {
+    padding: 18px;
+  }
+
+  .rating-summary {
+    gap: 12px;
+  }
+
+  .rating-summary>strong {
+    font-size: 2rem;
+  }
+
+  .requisites,
+  .tariff-table {
+    border-radius: 18px;
+  }
+
+  .requisites__row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 14px 18px;
+  }
+
+  .tariff-table__row {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 16px;
+    padding: 14px 18px;
+  }
+
+  .tariff-table__row--head {
+    display: none;
+  }
+
+  .tariff-table__row>span {
+    display: grid;
+    gap: 3px;
+  }
+
+  .tariff-table__row>span:first-child {
+    grid-column: 1/-1;
+  }
+
+  .tariff-table__row>span:before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .about-photos {
+    gap: 12px;
+  }
+}
+
+@media(max-width:600px) {
+  .ral-mini {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+
+  .ral-mini__item {
+    padding: 8px;
+  }
+
+  .ral-mini__badge {
+    top: 4px;
+    left: 4px;
+    padding: 3px 6px;
+    font-size: .56rem;
+  }
+
+  .ral-mini__name {
+    font-size: .72rem;
+  }
+
+  .benefit {
+    padding: 22px;
+  }
+
+  /* «Предварительная» не влезает на узком экране и рвётся посреди слова */
+  .calculator-card__form h2 {
+    font-size: clamp(1.35rem,6.2vw,2rem);
+  }
+
+  .about-photos__item {
+    border-radius: 14px;
+  }
+}
+
+/* ==========================================
+   Ритм мобильной версии: один шаг между блоками
+   ========================================== */
+
+@media(max-width:780px) {
+  /* после героя главной было 110px до следующего блока против 80px везде */
+  .hero {
+    padding-bottom: 40px;
+  }
+
+  /* «держится» не влезало в карточку и заезжало на её правое поле */
+  .hero__main h1 {
+    font-size: clamp(2.1rem,11.2vw,4.4rem);
+  }
+
+  /* мобильное .section перебивало «прижатый» верх калькулятора на /stoimost */
+  .section--tight-top {
+    padding-top: 24px;
+  }
+
+  /* заголовок → подпись: 15px, как в героях и инфо-блоках (было 20) */
+  .section__head {
+    gap: var(--title-desc-gap);
+  }
+
+  /* ссылка-действие держится ближе к заголовку, чем к контенту */
+  .section__head--with-action {
+    gap: 20px;
+  }
+
+  .section__head--with-action>.link-arrow {
+    margin-top: 0;
+  }
+
+  .cta-band {
+    padding: 44px 0;
+  }
+
+  .cta-band__inner {
+    gap: 32px;
   }
 }

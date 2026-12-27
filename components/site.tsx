@@ -6,8 +6,9 @@ import { ArrowUpRight, Check, ChevronDown, FileText, Menu, MessageCircle, Phone,
 import { CallbackModal } from "@/components/callback-modal";
 import { FaTelegramPlane, FaViber, FaWhatsapp } from "react-icons/fa";
 import { nav, footerServices } from "@/lib/content";
-import { companyLinks, infoHubLinks } from "@/lib/site-data";
+import { companyLinks, infoHubLinks, maxMessengerHref } from "@/lib/site-data";
 import { submitCooperationForm, submitDirectorForm, submitLeadForm, TILDA_SUCCESS_MESSAGES } from "@/lib/form-submit";
+import { ConsentField } from "@/components/consent-field";
 import { CustomSelect } from "@/components/custom-select";
 import { ContactInput } from "@/components/contact-input";
 import { PhoneInput } from "@/components/phone-input";
@@ -224,10 +225,21 @@ export function Footer() {
   );
 }
 
+// Значок MAX: в react-icons его нет, поэтому рисуем пузырь с «M»
+function MaxIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M4.5 4h15A2.5 2.5 0 0 1 22 6.5v8a2.5 2.5 0 0 1-2.5 2.5h-5.6l-4.2 3.2c-.5.4-1.2 0-1.2-.6V17H4.5A2.5 2.5 0 0 1 2 14.5v-8A2.5 2.5 0 0 1 4.5 4Zm2 4.2c-.5 0-.9.4-.9.9v4.4c0 .5.4.9.9.9s.9-.4.9-.9v-2l1.3 1.6c.3.4.9.4 1.2 0l1.3-1.6v2c0 .5.4.9.9.9s.9-.4.9-.9V9.1c0-.8-1-1.2-1.5-.6l-2 2.4-2-2.4c-.2-.2-.6-.3-1-.3Z" />
+    </svg>
+  );
+}
+
 const messengerItems = [
   { label: "WhatsApp", icon: FaWhatsapp, href: "https://api.whatsapp.com/send?phone=79220031917", channel: "whatsapp" },
   { label: "Telegram", icon: FaTelegramPlane, href: "https://t.me/+79220031917", channel: "telegram" },
   { label: "Viber", icon: FaViber, href: "viber://chat?number=%2B79220031917", channel: "viber" },
+  // MAX появляется, как только в lib/site-data.ts заполнена ссылка на чат компании
+  ...(maxMessengerHref ? [{ label: "MAX", icon: MaxIcon, href: maxMessengerHref, channel: "max" }] : []),
 ];
 
 export function MessengerLinks({ className = "" }: { className?: string }) {
@@ -388,7 +400,7 @@ export function DirectorForm() {
           <div className="field-group"><span>Причина обращения *</span><CustomSelect name="reason" ariaLabel="Причина обращения" value={reason} options={directorReasonOptions} onChange={setReason} /></div>
           <label><span>Ваш комментарий *</span><textarea required name="comment" rows={5} placeholder="Опишите ситуацию или предложение" /></label>
           {error ? <FormError message={error} /> : null}
-          <p className="director-form__consent">Нажимая кнопку, вы соглашаетесь с условиями <Link href="/politika">Политики конфиденциальности</Link></p>
+          <ConsentField />
           <button className="button button--light" type="submit" disabled={submitting}>{submitting ? "Отправка..." : "Отправить"} <Send size={18} /></button>
         </>
       )}
@@ -430,10 +442,7 @@ export function CooperationForm() {
           <label>
             <PhoneInput required name="phone" placeholder="Ваш телефон" aria-label="Ваш телефон" />
           </label>
-          <label className="consent-field">
-            <input required name="consent" type="checkbox" />
-            <span>Я соглашаюсь с <Link href="/politika">политикой обработки персональных данных</Link></span>
-          </label>
+          <ConsentField />
           {error ? <FormError message={error} /> : null}
           <button className="button button--light" type="submit" disabled={submitting}>
             {submitting ? "Отправка..." : "Отправить"} <Send size={18} />
@@ -497,7 +506,7 @@ export function LeadForm({
           <label><span>Телефон или электронная почта *</span><ContactInput required name="contact" placeholder="+7 (___) ___-__-__" /></label>
           <label><span>Описание или вопрос</span><textarea name="description" rows={4} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Размеры, количество, цвет и желаемый результат (не обязательно)" /></label>
           <FileUpload />
-          <label className="consent-field"><input required name="consent" type="checkbox" /><span>Я соглашаюсь с <Link href="/politika">политикой обработки персональных данных</Link></span></label>
+          <ConsentField />
           {error ? <FormError message={error} /> : null}
           <button className="button button--light" type="submit" disabled={submitting}>{submitting ? "Отправка..." : "Получить расчёт"} <Send size={18} /></button>
         </>

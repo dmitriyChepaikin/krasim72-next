@@ -133,61 +133,363 @@
   color: #fff;
 }
 
-.about-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 48px;
-}
-
-.about-media {
+.about-film {
   position: relative;
 }
 
-.about-media img {
-  height: 650px;
-  border-radius: 30px;
-}
-
-.about-media__note {
+.about-film__note {
   position: absolute;
-  right: -28px;
-  bottom: 36px;
-  width: 220px;
-  padding: 24px;
+  top: -34px;
+  right: -24px;
+  width: 200px;
+  padding: 22px;
   border-radius: 18px;
   background: var(--acid);
-  transform: rotate(-3deg);
+  transform: rotate(3deg);
   box-shadow: var(--shadow);
 }
 
-.about-media__note strong {
+.about-film__note strong {
   display: block;
   font-family: var(--font-display);
-  font-size: 2rem;
+  font-size: 1.8rem;
 }
 
-.about-copy>p {
-  max-width: 590px;
-  color: var(--muted);
-  font-size: 1.17rem;
+.film {
+  position: relative;
+  overflow: hidden;
+  border-radius: 30px;
+  background: var(--ink);
+  box-shadow: var(--shadow);
+  aspect-ratio: 16 / 9;
+}
+
+.film__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+.film__poster {
+  pointer-events: none;
+}
+
+.film__chip {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 99px;
+  background: rgba(22,23,21,.72);
+  color: #fff;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.film__chip:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+
+.film__chip-time {
+  padding-left: 12px;
+  border-left: 1px solid rgba(255,255,255,.28);
+  letter-spacing: .04em;
+}
+
+.film__start,
+.film__controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--acid);
+  color: var(--ink);
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out);
+}
+
+.film__start {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  right: 0;
+  left: 0;
+  gap: 12px;
+  width: max-content;
+  margin-inline: auto;
+  padding: 18px 30px 18px 24px;
+  white-space: nowrap;
+  box-shadow: 0 18px 50px rgba(22,23,21,.35);
+  transform: translateY(-50%);
+}
+
+/* Панель управления: показывается по ховеру, гаснет при бездействии.
+   Сама подложка касания не ловит — клики мимо полосы и кнопок уходят в кадр */
+.film__ui {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 88px 16px 16px;
+  background: linear-gradient(180deg,transparent,rgba(22,23,21,.68));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-base) var(--ease-out);
+}
+
+.film__bar,
+.film__controls button {
+  pointer-events: none;
+}
+
+.film--active .film__ui {
+  opacity: 1;
+}
+
+.film--active .film__bar,
+.film--active .film__controls button {
+  pointer-events: auto;
+}
+
+.film__bar {
+  position: relative;
+  height: 20px;
+  margin-bottom: 4px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.film__bar:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+.film__track,
+.film__buffered,
+.film__played {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 4px;
+  border-radius: 99px;
+  transform: translateY(-50%);
+  transition: height var(--motion-fast) var(--ease-out);
+}
+
+.film__track {
+  width: 100%;
+  background: rgba(255,255,255,.28);
+}
+
+.film__buffered {
+  background: rgba(255,255,255,.42);
+}
+
+.film__played {
+  background: var(--acid);
+}
+
+.film__bar:hover .film__track,
+.film__bar:hover .film__buffered,
+.film__bar:hover .film__played,
+.film__bar:focus-visible .film__track,
+.film__bar:focus-visible .film__buffered,
+.film__bar:focus-visible .film__played {
+  height: 6px;
+}
+
+.film__played:after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--acid);
+  transform: translateY(-50%) scale(0);
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+
+.film__bar:hover .film__played:after,
+.film__bar:focus-visible .film__played:after {
+  transform: translateY(-50%) scale(1);
+}
+
+/* Деления разделов фильма */
+.film__mark {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 10px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: rgba(22,23,21,.8);
+  transform: translateY(-50%);
+}
+
+.film__tip {
+  position: absolute;
+  bottom: 100%;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: rgba(22,23,21,.92);
+  color: #fff;
+  font-size: .82rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.film__tip small {
+  display: block;
+  color: rgba(255,255,255,.7);
+  font-size: .74rem;
+  font-weight: 600;
+}
+
+.film__tip--start {
+  transform: none;
+}
+
+.film__tip--end {
+  transform: translateX(-100%);
+}
+
+.film__controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.film__controls button {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+}
+
+.film__controls .film__expand {
+  width: auto;
+  padding: 0 20px;
+}
+
+.film__time {
+  padding: 0 8px;
+  color: #fff;
+  font-size: .84rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 6px rgba(22,23,21,.6);
+}
+
+.film__expand {
+  margin-left: auto;
+}
+
+.film__start:hover,
+.film__controls button:hover {
+  background: #fff;
+}
+
+.film__controls button:hover {
+  transform: translateY(-2px);
+}
+
+/* Полноэкранный режим: кадр целиком, без обрезки и скруглений */
+.film:fullscreen {
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: #000;
+  box-shadow: none;
+}
+
+.film:fullscreen .film__video {
+  object-fit: contain;
+}
+
+.film:fullscreen .film__poster {
+  object-fit: contain;
+}
+
+.film:fullscreen.film--idle .film__video {
+  cursor: none;
+}
+
+.film:fullscreen .film__chip {
+  display: none;
+}
+
+.film:fullscreen .film__ui {
+  padding: 160px 28px 28px;
+}
+
+.film:fullscreen .film__tip {
+  padding: 9px 14px;
+  font-size: .95rem;
+}
+
+.film:fullscreen .film__time {
+  font-size: 1rem;
+}
+
+.film:fullscreen .film__controls button {
+  width: 58px;
+  height: 58px;
+}
+
+.film:fullscreen .film__controls .film__expand {
+  width: auto;
+  padding: 0 26px;
+}
+
+.about-lead .link-arrow {
+  margin-top: 20px;
+}
+
+.about .section__head {
+  margin-bottom: 48px;
+}
+
+.about .stats {
+  margin-top: 52px;
 }
 
 .stats {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4,minmax(0,1fr));
   gap: 1px;
-  margin: 32px 0;
   background: var(--line);
 }
 
 .stat {
-  padding: 24px 0;
+  padding: 24px 28px;
   background: #fff;
 }
 
-.stat:nth-child(even) {
-  padding-left: 30px;
+.stat:first-child {
+  padding-left: 0;
 }
 
 .stat strong {
@@ -271,10 +573,30 @@
   transition: color var(--motion-fast) var(--ease-out),transform var(--motion-base) var(--ease-out);
 }
 
+.step--clip {
+  grid-template-columns: 110px 250px 1fr 176px;
+  padding-top: 22px;
+  padding-bottom: 22px;
+}
+
+.step__clip {
+  width: 176px;
+  height: 99px;
+  border: 1px solid #3d3f3a;
+  border-radius: 14px;
+  background: #0d0e0c;
+  transition: border-color var(--motion-base) var(--ease-out),transform var(--motion-base) var(--ease-out);
+}
+
 @media(hover:hover) {
   .step:hover {
     background-color: rgba(215,255,67,.035);
     border-bottom-color: rgba(215,255,67,.32);
+  }
+
+  .step:hover .step__clip {
+    border-color: rgba(215,255,67,.32);
+    transform: scale(1.03);
   }
 
   .step:hover:before,

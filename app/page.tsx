@@ -3,10 +3,23 @@ import Link from "next/link";
 import { ArrowUpRight, Palette, ShieldCheck } from "lucide-react";
 import { CtaBand } from "@/components/site";
 import { CostCalculator } from "@/components/calculator";
+import { FilmPlayer } from "@/components/film-player";
+import { JsonLd, faqJsonLd } from "@/components/json-ld";
+import { ProcessSteps } from "@/components/process-steps";
 import { services, steps } from "@/lib/content";
-import { faqItems, verifiedFacts } from "@/lib/site-data";
+import { pageMetadata } from "@/lib/seo";
+import { companyFilm, faqItems, filmChapters, verifiedFacts } from "@/lib/site-data";
+import { getWork, homeWorkSlugs } from "@/lib/works";
 
 const faqs = faqItems.slice(0, 4);
+// Работы для главной берутся из портфолио: добавили кейс в lib/works.ts - он и здесь
+const homeWorks = homeWorkSlugs.map(getWork).filter((work) => work !== undefined);
+
+export const metadata = pageMetadata({
+  title: "Порошковая покраска металла в Тюмени",
+  description: "Порошковая покраска металла, профиля, дисков, дверей и ограждений в Тюмени: полный цикл на своём производстве, палитра RAL, гарантия 3 года. Расчёт стоимости за 15 минут.",
+  path: "/",
+});
 
 export default function Home() {
   return (
@@ -53,22 +66,24 @@ export default function Home() {
       </section>
 
       <section className="section section--white">
-        <div className="container about-grid">
-          <div className="about-media reveal"><Image src="/images/about.jpg" alt="Цех порошковой покраски «Полимерные покрытия»" width={720} height={900}/><div className="about-media__note"><strong>2 участка</strong><span>порошковой покраски в Тюмени</span></div></div>
-          <div className="about-copy reveal"><span className="eyebrow">О КОМПАНИИ</span><h2>Сделано, чтобы служить</h2><p>Более 20 лет помогаем частным клиентам и бизнесу продлевать жизнь металлических изделий. Берём на себя весь цикл - от очистки до упаковки готовой партии.</p><div className="stats"><div className="stat"><strong>{verifiedFacts.productionArea}</strong><span>производственных площадей</span></div><div className="stat"><strong>2 участка</strong><span>порошковой покраски</span></div><div className="stat"><strong>6,8 м</strong><span>максимальная длина изделия</span></div><div className="stat"><strong>{verifiedFacts.warrantyYears} года</strong><span>гарантия на отслоение</span></div></div><Link className="link-arrow" href="/o-nas">Познакомиться с компанией <ArrowUpRight size={17}/></Link></div>
+        <div className="container about">
+          <div className="section__head reveal"><div><span className="eyebrow">О КОМПАНИИ</span><h2>Сделано, чтобы служить</h2></div><div className="about-lead"><p>Более 20 лет помогаем частным клиентам и бизнесу продлевать жизнь металлических изделий. Берём на себя весь цикл - от очистки до упаковки готовой партии.</p><Link className="link-arrow" href="/o-nas">Познакомиться с компанией <ArrowUpRight size={17}/></Link></div></div>
+          <div className="about-film reveal"><FilmPlayer src={companyFilm.src} poster={companyFilm.poster} label={companyFilm.label} title={companyFilm.title} duration={companyFilm.duration} chapters={filmChapters}/><div className="about-film__note"><strong>2 участка</strong><span>порошковой покраски в Тюмени</span></div></div>
+          <div className="stats reveal"><div className="stat"><strong>{verifiedFacts.productionArea}</strong><span>производственных площадей</span></div><div className="stat"><strong>2 участка</strong><span>порошковой покраски</span></div><div className="stat"><strong>6,8 м</strong><span>максимальная длина изделия</span></div><div className="stat"><strong>{verifiedFacts.warrantyYears} года</strong><span>гарантия на отслоение</span></div></div>
         </div>
       </section>
 
       <section className="section process">
-        <div className="container"><div className="section__head reveal"><div><span className="eyebrow">КАК МЫ РАБОТАЕМ</span><h2>Покрытие - это процесс</h2></div><p>Соблюдаем технологию на каждом этапе, поэтому результат предсказуем и долговечен.</p></div><div className="steps">{steps.map(([n,t,d])=><div className="step reveal" key={n}><span className="step__num">{n}</span><h3>{t}</h3><p>{d}</p></div>)}</div></div>
+        <div className="container"><div className="section__head reveal"><div><span className="eyebrow">КАК МЫ РАБОТАЕМ</span><h2>Покрытие - это процесс</h2></div><p>Соблюдаем технологию на каждом этапе, поэтому результат предсказуем и долговечен.</p></div><ProcessSteps steps={steps} /></div>
       </section>
 
       <section className="section">
-        <div className="container"><div className="section__head section__head--with-action reveal"><div><span className="eyebrow">НЕДАВНИЕ РАБОТЫ</span><h2>Красим аккуратно.<br/>Показываем честно.</h2></div><Link className="link-arrow" href="/photo">Вся галерея <ArrowUpRight size={17}/></Link></div><div className="works-grid reveal"><div className="work"><Image src="/images/work-1.jpg" alt="Покрашенная металлическая конструкция" width={900} height={900}/><span className="work__label">Металлоконструкции</span></div><div className="work"><Image src="/images/work-2.jpg" alt="Порошковая покраска диска" width={700} height={500}/><span className="work__label">Автомобильные диски</span></div><div className="work"><Image src="/images/work-3.jpg" alt="Покрашенное металлическое изделие" width={700} height={500}/><span className="work__label">Серийная партия</span></div></div></div>
+        <div className="container"><div className="section__head section__head--with-action reveal"><div><span className="eyebrow">НАШИ РАБОТЫ</span><h2>Красим аккуратно.<br/>Показываем честно.</h2></div><Link className="link-arrow" href="/photo">Портфолио работ <ArrowUpRight size={17}/></Link></div><div className="works-grid reveal">{homeWorks.map((work) => <Link className="work" href={`/photo/${work.slug}`} key={work.slug}><Image src={work.photos[0].src} alt={work.photos[0].alt} fill sizes="(max-width: 780px) calc(100vw - 32px), 50vw"/><span className="work__label">{work.title}</span></Link>)}</div></div>
       </section>
 
       <section className="section section--white" id="faq"><div className="container faq"><div className="section__head section__head--with-action reveal"><div><span className="eyebrow">ВОПРОСЫ И ОТВЕТЫ</span><h2 className="faq__title"><span>Всё важное</span><span>до старта работ</span></h2></div><Link className="link-arrow" href="/info/faq">Все 13 вопросов <ArrowUpRight size={17}/></Link></div>{faqs.map((item)=><details className="reveal" key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>)}</div></section>
       <CtaBand />
+      <JsonLd data={faqJsonLd(faqs)} />
     </>
   );
 }

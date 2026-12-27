@@ -4,8 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GalleryLightbox } from "@/components/gallery-lightbox";
+import { WorkCard } from "@/components/work-card";
 import { isBodyScrollLocked, lockBodyScrollAt, unlockBodyScroll } from "@/lib/body-scroll-lock";
 import type { GalleryItem } from "@/lib/site-data";
+import type { Work } from "@/lib/works";
 
 function galleryGridClass(itemCount: number) {
   return ["gallery-grid", "gallery-grid--labeled", itemCount <= 2 ? "gallery-grid--sparse" : ""]
@@ -102,16 +104,17 @@ function GalleryWithLightbox({ items }: { items: GalleryItem[] }) {
   );
 }
 
-export function WorksGallery({ items, categories }: { items: GalleryItem[]; categories: string[] }) {
+// Портфолио: фильтр по категориям и сетка карточек-кейсов
+export function PortfolioGrid({ works, categories }: { works: Work[]; categories: string[] }) {
   const [active, setActive] = useState<string | null>(null);
   const filtered = useMemo(
-    () => (active ? items.filter((item) => item.category === active) : items),
-    [active, items],
+    () => (active ? works.filter((work) => work.category === active) : works),
+    [active, works],
   );
 
   return (
     <>
-      <div className="gallery-filters reveal" role="group" aria-label="Фильтр по категориям">
+      <div className="gallery-filters reveal" role="group" aria-label="Фильтр по категориям работ">
         <button type="button" className={active === null ? "is-active" : ""} onClick={() => setActive(null)}>
           Все
         </button>
@@ -126,38 +129,9 @@ export function WorksGallery({ items, categories }: { items: GalleryItem[]; cate
           </button>
         ))}
       </div>
-      <FilteredGallery items={filtered} filterKey={active ?? "all"} />
-    </>
-  );
-}
-
-function FilteredGallery({ items, filterKey }: { items: GalleryItem[]; filterKey: string }) {
-  const { lightboxIndex, openLightbox, closeLightbox, setLightboxIndex } = useGalleryLightbox();
-
-  useEffect(() => {
-    unlockBodyScroll();
-    setLightboxIndex(null);
-  }, [filterKey, setLightboxIndex]);
-
-  return (
-    <>
-      <div className={galleryGridClass(items.length)}>
-        {items.map((item, index) => (
-          <GalleryCard
-            key={item.src}
-            item={item}
-            onOpen={(trigger) => openLightbox(index, trigger)}
-          />
-        ))}
+      <div className="works-cards" key={active ?? "all"}>
+        {filtered.map((work) => <WorkCard work={work} key={work.slug} />)}
       </div>
-      {lightboxIndex !== null ? (
-        <GalleryLightbox
-          items={items}
-          index={lightboxIndex}
-          onClose={closeLightbox}
-          onChange={setLightboxIndex}
-        />
-      ) : null}
     </>
   );
 }

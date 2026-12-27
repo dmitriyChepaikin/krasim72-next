@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { CtaBand } from "@/components/site";
 import { CatalogIntro, RalPreviewStrip } from "@/components/catalog-intro";
@@ -7,10 +7,11 @@ import { JsonLd, faqJsonLd } from "@/components/json-ld";
 import { ralEffects, verifiedFacts } from "@/lib/site-data";
 import { ralColors } from "@/lib/ral-colors";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Каталог цветов RAL",
   description: "Более 150 оттенков RAL, антик, муар, шагрень, металлики и спецэффекты для порошковой покраски.",
-};
+  path: "/info/palitra",
+});
 
 const previewSwatches = [
   ralColors[0],
@@ -27,7 +28,7 @@ export default function PalettePage() {
   return (
     <>
       <CatalogIntro
-        crumbs={[{ label: "Главная", href: "/" }, { label: "Информация", href: "/info" }, { label: "Палитра RAL" }]}
+        crumbs={[{ label: "Главная", href: "/" }, { label: "Информация", href: "/info" }, { label: "Палитра RAL", href: "/info/palitra" }]}
         eyebrow="ПАЛИТРА RAL"
         title={["Палитра", "RAL"]}
         lead={`Более ${verifiedFacts.ralColors} оттенков и фактур для порошковой покраски. Экранные образцы могут отличаться от реального цвета на металле.`}

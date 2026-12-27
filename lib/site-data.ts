@@ -1,7 +1,20 @@
+import { formatPrice, prices } from "@/lib/pricing";
+
 export type FaqItem = { question: string; answer: string };
 export type PriceRow = { service: string; unit: string; price: string; note?: string };
 export type PriceGroup = { eyebrow: string; title: string; rows: PriceRow[] };
-export type Review = { author: string; company?: string; text: string };
+export type Review = {
+  author: string;
+  company?: string;
+  text: string;
+  // Откуда отзыв: карточка в Яндекс Картах, 2ГИС или письмо клиента
+  source?: string;
+  sourceHref?: string;
+  date?: string;
+  rating?: number;
+  // Услуги, к которым относится отзыв: на их страницах показываем его первым
+  services?: string[];
+};
 export type GalleryItem = { src: string; alt: string; category: string; serviceSlug?: string };
 export type InfoLink = { href: string; title: string; description: string };
 export type DownloadFile = { title: string; description: string; href: string };
@@ -17,9 +30,92 @@ export const verifiedFacts = {
   ovenSize: "2,05 × 1,38 × 6,8 м",
   ovenSizeAlt: "2,15 × 1,4 × 7 м",
   maxWeight: "400 кг",
-  minOrder: "1 000 ₽",
+  minOrder: `${formatPrice(prices.minOrder)} ₽`,
   lunchBreak: "12:00–13:00",
 };
+
+// Данные компании - по базовому сайту krasim72.ru. Используются в шапке, подвале,
+// на странице контактов и в микроразметке LocalBusiness.
+export const company = {
+  name: "Полимерные покрытия",
+  legalName: "ООО «Полимерные покрытия»",
+  url: "https://krasim72.ru",
+  phone: "+7 (3452) 49-49-17",
+  phoneHref: "tel:+73452494917",
+  email: "info@krasim72.ru",
+  streetAddress: "ул. Тополиная, 6, офис 103",
+  addressLocality: "Тюмень",
+  address: "Тюмень, ул. Тополиная, 6, офис 103",
+  // Координаты точки на карте в блоке контактов
+  geo: { latitude: 57.1206713, longitude: 65.6686027 },
+  hours: "Пн–Пт, 08:30–17:30",
+};
+
+// Открытые реквизиты - со страницы «Контакты» базового сайта.
+export const companyRequisites = {
+  inn: "7203225980",
+  kpp: "720301001",
+  ogrn: "1087232044888",
+  bank: "Филиал № 6602 ВТБ (ПАО) в г. Екатеринбурге",
+  account: "40702810400020011640",
+  corrAccount: "30101810165770000501",
+  bik: "046577501",
+};
+
+// Ссылка на мессенджер MAX. Пока пустая - иконка не выводится; вставьте адрес чата компании.
+export const maxMessengerHref = "";
+
+// Публичный рейтинг карточки компании в Яндекс Картах
+export const companyRating = {
+  value: "4,4",
+  ratingCount: 22,
+  reviewCount: 6,
+  source: "Яндекс Карты",
+  href: "https://yandex.ru/maps/org/polimernyye_pokrytiya/1375828289/reviews/",
+};
+
+// Где можно прочитать и оставить отзыв о компании
+export const reviewLinks = [
+  { label: "Яндекс Карты", href: "https://yandex.ru/maps/org/polimernyye_pokrytiya/1375828289/reviews/" },
+  { label: "2ГИС", href: "https://2gis.ru/tyumen/firm/1830115630024739" },
+];
+
+// export const videoBase = process.env.NEXT_PUBLIC_VIDEO_BASE ?? "/videos";
+
+export const companyFilm = {
+  src: "/videos/production.mp4",
+  poster: "/images/film-poster.jpg",
+  label: "Фильм о производстве",
+  title: "Фильм о производстве «Полимерные покрытия»",
+  duration: 140,
+};
+
+export type FilmChapter = { time: number; title: string };
+
+// Разделы фильма — по вшитым в кадр подписям самого фильма (время в секундах)
+export const filmChapters: FilmChapter[] = [
+  { time: 0, title: "Обзор производства" },
+  { time: 35, title: "Цех подготовки" },
+  { time: 70, title: "Контроль показателей" },
+  { time: 85, title: "Камера покраски" },
+  { time: 95, title: "Печь полимеризации" },
+  { time: 122, title: "Зона упаковки" },
+];
+
+// Живые миниатюры к этапам производства на главной и в разделе «Технология»;
+// ключ — смысл шага, его указывают четвёртым элементом в шагах из lib/content.ts.
+// Каждая — прямой фрагмент фильма о производстве (25 кадров/с, реальная скорость, 256×144),
+// поэтому весит 2–2,7 МБ и подгружается лениво (components/step-clip.tsx): до подъезда
+// к секции показывается статичный кадр poster. Исходник — фильм из материалов компании,
+// сборка: ffmpeg, фрагмент + наплыв в начало для бесшовного цикла.
+export const stepClips = {
+  assessment: { src: "/images/process/assessment.gif", poster: "/images/process/assessment.jpg", alt: "Рабочие навешивают неокрашенные профили на стеллажи линии" },
+  preparation: { src: "/images/process/preparation.gif", poster: "/images/process/preparation.jpg", alt: "Стеллажи с изделиями движутся по линии к ваннам подготовки" },
+  painting: { src: "/images/process/painting.gif", poster: "/images/process/painting.jpg", alt: "Маляры наносят порошковую краску электростатическим распылителем" },
+  curing: { src: "/images/process/curing.gif", poster: "/images/process/curing.jpg", alt: "Изделия входят в печь полимеризации, табло показывает 220 °C" },
+};
+
+export type StepClipKey = keyof typeof stepClips;
 
 export const faqItems: FaqItem[] = [
   {
@@ -86,32 +182,37 @@ export const faqItems: FaqItem[] = [
   },
 ];
 
+// Прайс - по базовому сайту (общий прайс-лист на покраску металла и металлоизделий)
 export const priceGroups: PriceGroup[] = [
   {
     eyebrow: "ПОКРАСКА",
     title: "Основные услуги",
     rows: [
-      { service: "Плоские и профильные изделия из алюминия и оцинкованной стали", unit: "м²", price: "от 420 ₽" },
-      { service: "Плоские и профильные изделия из чёрного металла", unit: "м²", price: "от 500 ₽" },
-      { service: "Алюминиевый и стальной профиль", unit: "п. м.", price: "от 40 ₽", note: "площадь = периметр сечения × длина" },
-      { service: "Автомобильные диски", unit: "комплект", price: "от 12 250 ₽", note: "пескоструй включён" },
-      { service: "Заборы, решётки, ограждения", unit: "м²", price: "от 800 ₽", note: "расчёт с двух сторон" },
+      {
+        service: "Плоские и профильные изделия из алюминия и оцинкованной стали",
+        unit: "м²",
+        price: `${formatPrice(prices.aluminiumSteel)} ₽`,
+        note: `профиль - от ${formatPrice(prices.linearMetre)} ₽/п. м; площадь = периметр сечения × длина`,
+      },
+      { service: "Плоские и профильные изделия из чёрного металла", unit: "м²", price: `от ${formatPrice(prices.blackSteel)} ₽` },
+      { service: "Автомобильные диски", unit: "комплект", price: `от ${formatPrice(prices.wheelsPerSet)} ₽`, note: "комплект из 4 литых дисков, пескоструй включён" },
+      { service: "Заборы, решётки, ограждения", unit: "м²", price: `от ${formatPrice(prices.fences)} ₽`, note: "расчёт с двух сторон" },
     ],
   },
   {
     eyebrow: "ПО ДОКУМЕНТАМ",
     title: "Индивидуальный расчёт",
     rows: [
-      { service: "Металлоконструкции", unit: "спецификация", price: "индивидуально" },
-      { service: "Детали и штучные изделия", unit: "шт.", price: "индивидуально" },
+      { service: "Металлоконструкции, сборные изделия", unit: "спецификация", price: "индивидуально", note: "по стоимости окраски составляющих частей с учётом сложности" },
+      { service: "Детали, штучные изделия", unit: "шт.", price: "индивидуально" },
     ],
   },
   {
     eyebrow: "СПЕЦУСЛУГИ",
     title: "Дополнительные работы",
     rows: [
-      { service: "Декоративная покраска «под дерево» и «под камень»", unit: "м²", price: "от 1 750 ₽" },
-      { service: "Пескоструйная обработка", unit: "м²", price: "от 950 ₽" },
+      { service: "Декоративная покраска «под дерево» и «под камень»", unit: "м²", price: `${formatPrice(prices.decor)} ₽` },
+      { service: "Пескоструйная обработка", unit: "м²", price: `от ${formatPrice(prices.sandblast)} ₽`, note: "в зависимости от типа покрытия и сложности" },
     ],
   },
 ];
@@ -121,7 +222,7 @@ export const priceTable: PriceRow[] = priceGroups.flatMap((group) => group.rows)
 export const promotions = [
   {
     title: "Скидка за объём",
-    description: "При площади от 100 до 250 м² - скидка 10%. Свыше 250 м² условия согласуются индивидуально.",
+    description: `При площади от ${prices.volumeDiscount.from} до ${prices.volumeDiscount.to} м² - скидка ${prices.volumeDiscount.percent}%. Свыше ${prices.volumeDiscount.to} м² условия согласуются индивидуально.`,
   },
   {
     title: "Скидки автоклубам и сервисам",
@@ -133,26 +234,92 @@ export const promotions = [
   },
 ];
 
+const yandexReviews = companyRating.href;
+
+// Письма клиентов - с базового сайта; отзывы с Яндекс Карт - публичные отзывы
+// карточки компании (у каждого указана дата публикации и оценка).
 export const reviews: Review[] = [
   {
     author: "Ловлин А.Е.",
     company: "Фасадные системы Тюмени",
     text: "Благодарим специалистов «Полимерные покрытия», особенно мастера участка декорирования, за ответственное отношение, соблюдение сроков и индивидуальный подход к постоянному клиенту.",
+    services: ["dekorativnaya-pokraska", "pokraska-profilya"],
   },
   {
     author: "ООО «Фасадные системы Тюмени»",
     text: "Благодарим за многолетнее сотрудничество, своевременное и качественное выполнение заявок по полимерной покраске алюминиевого профиля, профессиональные консультации и оперативное решение вопросов.",
-  },
-  {
-    author: "Частный клиент",
-    text: "На пробу отдали ограждения под покраску. Покрытие качественное, пункт отгрузки удобный. Немного опоздали со сроками из-за загрузки линии - в целом всё хорошо.",
+    services: ["pokraska-profilya", "pokraska-konstrukcij"],
   },
   {
     author: "Бокарев А.В.",
     company: "Эра Пласт",
     text: "Выражаем признательность за более чем 15 лет партнёрства по окраске и ламинации наших конструкций. Надеемся на такое же плодотворное сотрудничество в будущем.",
+    services: ["pokraska-konstrukcij", "dekorativnaya-pokraska"],
+  },
+  {
+    author: "Дмитрий",
+    text: "Красил диски R17 чёрным глянцем. Быстро, красиво, качественно. Оплата по безналу, удобно. Рекомендую.",
+    source: "Яндекс Карты",
+    sourceHref: yandexReviews,
+    date: "23 апреля 2023",
+    rating: 5,
+    services: ["pokraska-diskov"],
+  },
+  {
+    author: "Борис Горохов",
+    text: "Сделали диски на авто - лучше чем были новые",
+    source: "Яндекс Карты",
+    sourceHref: yandexReviews,
+    date: "5 июля 2023",
+    rating: 5,
+    services: ["pokraska-diskov"],
+  },
+  {
+    author: "Evgeny",
+    text: "Огромный цех, отличное отношение к клиентам, быстрое выполнение заказов! И отличное качество! Однозначно рекомендую! И сам не раз обращусь! 10 из 10!",
+    source: "Яндекс Карты",
+    sourceHref: yandexReviews,
+    date: "26 августа 2022",
+    rating: 5,
+  },
+  {
+    author: "Вячеслав Д.",
+    text: "Работают быстро и аккуратно! Буду обращаться ещё.",
+    source: "Яндекс Карты",
+    sourceHref: yandexReviews,
+    date: "5 июля 2023",
+    rating: 5,
+  },
+  {
+    author: "Alex B",
+    text: "Отличная компания, квалифицированный персонал. Заказ сделали как просил. Спасибо. 5 звёзд.",
+    source: "Яндекс Карты",
+    sourceHref: yandexReviews,
+    date: "31 января 2020",
+    rating: 5,
+  },
+  {
+    author: "юрий тутбыл",
+    text: "Отличная окраска, делал клетку мотоцикла",
+    source: "Яндекс Карты",
+    sourceHref: yandexReviews,
+    date: "22 марта 2024",
+    rating: 5,
+    services: ["pokraska-detalej", "pokraska-diskov"],
+  },
+  {
+    author: "Частный клиент",
+    text: "На пробу отдали ограждения под покраску. Покрытие качественное, пункт отгрузки удобный. Немного опоздали со сроками из-за загрузки линии - в целом всё хорошо.",
+    services: ["pokraska-ograzhdenij"],
   },
 ];
+
+// Отзывы для мини-блока на странице услуги: сначала относящиеся к услуге, затем остальные
+export function reviewsForService(slug: string, limit = 4): Review[] {
+  const related = reviews.filter((review) => review.services?.includes(slug));
+  const rest = reviews.filter((review) => !review.services?.includes(slug));
+  return [...related, ...rest].slice(0, limit);
+}
 
 export const cooperationAdvantages = [
   { title: "Индивидуальные скидки", text: "Система скидок по объёму и регулярности заказов - условия согласуем под вашу сферу." },
@@ -354,6 +521,16 @@ export const deliveryOrderSteps = [
   { title: "Получение", text: "Сообщаем о готовности заранее - доставляем или выдаём на самовывоз." },
 ];
 
+// Тарифы на доставку. Фиксированных цен в прайсе базового сайта нет - стоимость рейса
+// согласуется с менеджером. Когда появятся тарифы, впишите их в поле price.
+export const deliveryTariffs = [
+  { zone: "Тюмень, в пределах города", transport: "Легковой транспорт", terms: "В день обращения или по согласованию", price: "по согласованию" },
+  { zone: "Тюмень, в пределах города", transport: "Грузовой транспорт", terms: "В день обращения или по согласованию", price: "по согласованию" },
+  { zone: "Тюменская область", transport: "Легковой или грузовой", terms: "По согласованию", price: "индивидуально" },
+  { zone: "Россия", transport: "Транспортная компания", terms: "По тарифам перевозчика", price: "по тарифам ТК" },
+  { zone: "Самовывоз с производства", transport: "-", terms: "После уведомления о готовности", price: "бесплатно" },
+];
+
 export const deliverySections: Array<{ title: string; text?: string; items?: string[] }> = [
   {
     title: "Способы оплаты",
@@ -368,31 +545,6 @@ export const deliverySections: Array<{ title: string; text?: string; items?: str
     title: "Доставка",
     text: "Доставляем изделия к нам и обратно легковым или грузовым транспортом по Тюмени и Тюменской области - в день обращения или по согласованию. Возможна отправка транспортной компанией. Стоимость уточняйте по телефону +7 (3452) 49-49-17.",
   },
-];
-
-export const galleryWorks: GalleryItem[] = [
-  { src: "/images/gallery/gate-1.jpg", alt: "Порошковая покраска ворот RAL", category: "Ограждения", serviceSlug: "pokraska-ograzhdenij" },
-  { src: "/images/gallery/grid-1.jpg", alt: "Покраска металлической решётки", category: "Ограждения", serviceSlug: "pokraska-ograzhdenij" },
-  { src: "/images/work-2.jpg", alt: "Порошковая покраска автомобильного диска", category: "Диски", serviceSlug: "pokraska-diskov" },
-  { src: "/images/gallery/disk-1.jpg", alt: "Кастомная окраска литого диска", category: "Диски", serviceSlug: "pokraska-diskov" },
-  { src: "/images/gallery/profile-1.jpg", alt: "Окраска алюминиевого профиля", category: "Профиль", serviceSlug: "pokraska-profilya" },
-  { src: "/images/gallery/profile-2.jpg", alt: "Профиль в цвете RAL", category: "Профиль", serviceSlug: "pokraska-profilya" },
-  { src: "/images/gallery/door-1.jpg", alt: "Порошковая покраска металлической двери", category: "Двери", serviceSlug: "pokraska-dverej" },
-  { src: "/images/gallery/pipes-1.jpg", alt: "Окраска металлических труб", category: "Трубы", serviceSlug: "pokraska-trub" },
-  { src: "/images/gallery/parts-1.jpg", alt: "Покраска мелких металлических деталей", category: "Детали", serviceSlug: "pokraska-detalej" },
-  { src: "/images/gallery/springs-1.jpg", alt: "Окраска пружин и крепежа", category: "Детали", serviceSlug: "pokraska-detalej" },
-  { src: "/images/work-1.jpg", alt: "Покраска металлоконструкции", category: "Конструкции", serviceSlug: "pokraska-konstrukcij" },
-  { src: "/images/gallery/decor-panel-1.jpg", alt: "Декоративная панель под дерево", category: "Декор", serviceSlug: "dekorativnaya-pokraska" },
-  { src: "/images/service-decor.jpg", alt: "Декоративное покрытие металла", category: "Декор", serviceSlug: "dekorativnaya-pokraska" },
-  { src: "/images/work-3.jpg", alt: "Серийная партия окрашенных изделий", category: "Серийные партии", serviceSlug: "pokraska-metalla" },
-];
-
-export const galleryProduction: GalleryItem[] = [
-  { src: "/images/production/oven.jpg", alt: "Печь полимеризации", category: "Производство" },
-  { src: "/images/production/line-1.jpg", alt: "Линия порошковой покраски", category: "Производство" },
-  { src: "/images/production/line-2.jpg", alt: "Участок нанесения покрытия", category: "Производство" },
-  { src: "/images/production/line-3.jpg", alt: "Контроль качества покрытия", category: "Производство" },
-  { src: "/images/production/decor-system.jpg", alt: "Система декорирования", category: "Производство" },
 ];
 
 export const legacyRedirects: { source: string; destination: string }[] = [

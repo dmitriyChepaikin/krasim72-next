@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { Check, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { isBodyScrollLocked, lockBodyScrollAt, unlockBodyScroll } from "@/lib/body-scroll-lock";
 import { submitCallbackForm, TILDA_SUCCESS_MESSAGES } from "@/lib/form-submit";
+import { ConsentField } from "@/components/consent-field";
 import { PhoneInput } from "@/components/phone-input";
 import { FormError } from "@/components/form-error";
 
@@ -54,12 +54,10 @@ function CallbackForm() {
             <PhoneInput required name="phone" placeholder="Ваш телефон" aria-label="Ваш телефон" />
           </label>
           {error ? <FormError message={error} /> : null}
+          <ConsentField />
           <button className="button button--light callback-form__submit" type="submit" disabled={submitting}>
             {submitting ? "Отправка..." : "Отправить"} <Send size={18} aria-hidden="true" />
           </button>
-          <p className="callback-form__policy">
-            <Link href="/politika">Политика обработки данных</Link>
-          </p>
         </>
       )}
     </form>

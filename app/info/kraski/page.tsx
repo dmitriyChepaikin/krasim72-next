@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Beaker, Layers, Palette, Sparkles } from "lucide-react";
 import { CtaBand } from "@/components/site";
@@ -6,16 +6,17 @@ import { BrandPreviewStrip, CatalogIntro } from "@/components/catalog-intro";
 import { BrandCardGrid, InfoBentoGrid, InfoSectionHead } from "@/components/info-sections";
 import { paintSuppliers, ralEffects, verifiedFacts } from "@/lib/site-data";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Порошковые краски и поставщики",
   description: "AkzoNobel, Jotun, Teknos, NEOKEM - краски для порошковой покраски металла в Тюмени.",
-};
+  path: "/info/kraski",
+});
 
 export default function PaintsPage() {
   return (
     <>
       <CatalogIntro
-        crumbs={[{ label: "Главная", href: "/" }, { label: "Информация", href: "/info" }, { label: "Краски" }]}
+        crumbs={[{ label: "Главная", href: "/" }, { label: "Информация", href: "/info" }, { label: "Краски", href: "/info/kraski" }]}
         eyebrow="МАТЕРИАЛЫ"
         title={["Краски", "и поставщики"]}
         lead="Работаем с проверенными брендами - сотни оттенков RAL и десятки декоративных эффектов для стабильного результата."

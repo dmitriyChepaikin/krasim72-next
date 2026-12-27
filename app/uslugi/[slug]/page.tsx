@@ -4,10 +4,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { CostCalculator } from "@/components/calculator";
+import { JsonLd, breadcrumbJsonLd, faqJsonLd, serviceJsonLd } from "@/components/json-ld";
+import { ProcessSteps } from "@/components/process-steps";
+import { RalMini, ServiceAdvantages, ServiceDelivery, ServiceFaq, ServiceReviews, ServiceWorks } from "@/components/service-blocks";
 import { CtaBand, LeadForm } from "@/components/site";
-import { JsonLd, serviceJsonLd } from "@/components/json-ld";
 import { getServicePageLayout, services, steps } from "@/lib/content";
+import { formatPrice, prices } from "@/lib/pricing";
+import { pageMetadata } from "@/lib/seo";
+import { getServiceContent } from "@/lib/service-content";
 import { verifiedFacts } from "@/lib/site-data";
+import { worksForService } from "@/lib/works";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -23,11 +30,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description =
     layout.metaDescription ??
     `${service.description} Цена ${service.price}. Расчёт за 15 минут, гарантия ${verifiedFacts.warrantyYears} года.`;
-  return {
+  return pageMetadata({
     title: `${service.title} в Тюмени`,
     description,
-    openGraph: { images: [service.image] },
-  };
+    path: `/uslugi/${slug}`,
+    image: service.image,
+  });
 }
 
 export default async function ServicePage({ params }: Props) {
@@ -36,6 +44,8 @@ export default async function ServicePage({ params }: Props) {
   if (!service) notFound();
 
   const layout = getServicePageLayout(slug);
+  const content = getServiceContent(slug);
+  const works = worksForService(slug);
   const showScope = layout.showScope ?? true;
   const showBento = layout.showBento ?? true;
   const showProcess = layout.showProcess ?? true;
@@ -43,14 +53,15 @@ export default async function ServicePage({ params }: Props) {
   const heroNote =
     layout.heroNote ?? "Финальная стоимость зависит от габаритов, состояния поверхности и выбранного покрытия.";
   const scopeText = layout.scope ?? "Осмотр и консультация, подготовка поверхности, нанесение покрытия, полимеризация, контроль и упаковка.";
+  const crumbs = [{ label: "Главная", href: "/" }, { label: "Услуги", href: "/uslugi" }, { label: service.title }];
 
   return (
     <>
       <section className="page-hero page-hero--service">
         <div className="container">
-          <Breadcrumbs crumbs={[{ label: "Главная", href: "/" }, { label: "Услуги", href: "/uslugi" }, { label: service.title }]} />
+          <Breadcrumbs crumbs={crumbs} />
           <div className="page-hero__row">
-            <h1>{service.title}</h1>
+            <h1>{service.title} в Тюмени</h1>
             <p>{service.description}</p>
           </div>
         </div>
@@ -66,7 +77,7 @@ export default async function ServicePage({ params }: Props) {
                 <p>{heroNote}</p>
               </div>
               <Link className="button button--light" href="#request">
-                Получить  расчёт <ArrowUpRight />
+                Получить расчёт <ArrowUpRight />
               </Link>
             </div>
           </div>
@@ -92,6 +103,7 @@ export default async function ServicePage({ params }: Props) {
                 <p>{scopeText}</p>
               </>
             ) : null}
+            {content ? <p className="service-detail__note"><strong>Цена:</strong> {content.offer.text}. Точную смету технолог составит по фото и размерам.</p> : null}
             {layout.pricingBlock === "service-price" && layout.pricingNote ? (
               <p className="service-detail__note">{layout.pricingNote}</p>
             ) : null}
@@ -110,6 +122,21 @@ export default async function ServicePage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      {content ? (
+        <section className="section">
+          <div className="container content-grid">
+            <h2>
+              Подробнее
+              <br />
+              об услуге
+            </h2>
+            <div className="prose">
+              {content.paragraphs.map((paragraph) => <p key={paragraph.slice(0, 40)}>{paragraph}</p>)}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {showBento ? (
         <section className="section service-info">
@@ -159,7 +186,7 @@ export default async function ServicePage({ params }: Props) {
               по погонному метру
             </h2>
             <div className="prose">
-              <p>Площадь профиля = периметр сечения × длина. Базовый тариф - от 40 ₽/п. м. Точная цена зависит от цвета, фактуры и объёма партии.</p>
+              <p>Площадь профиля = периметр сечения × длина. Базовый тариф - {formatPrice(prices.aluminiumSteel)} ₽/м², или от {formatPrice(prices.linearMetre)} ₽ за погонный метр. Точная цена зависит от цвета, фактуры и объёма партии.</p>
               <Link className="link-arrow" href="/stoimost">
                 Смотреть прайс <ArrowUpRight size={17} />
               </Link>
@@ -198,21 +225,43 @@ export default async function ServicePage({ params }: Props) {
                 <h2>{layout.processHeading ?? "Как проходит заказ"}</h2>
               </div>
             </div>
-            <div className="steps">
-              {processSteps.map(([n, t, d]) => (
-                <div className="step reveal" key={n}>
-                  <span className="step__num">{n}</span>
-                  <h3>{t}</h3>
-                  <p>{d}</p>
-                </div>
-              ))}
-            </div>
+            <ProcessSteps steps={processSteps} clips={false} />
           </div>
         </section>
       ) : null}
 
+      <ServiceWorks slug={slug} />
+
+      {content ? <ServiceAdvantages items={content.advantages} /> : null}
+
+      {content ? <RalMini codes={content.ral} /> : null}
+
+      {content?.calculator ? (
+        <section className="section" id="calculator">
+          <div className="container">
+            <div className="section__head reveal">
+              <div>
+                <span className="eyebrow">ОНЛАЙН-КАЛЬКУЛЯТОР</span>
+                <h2>Сколько стоит работа</h2>
+              </div>
+              <p>Предварительный расчёт по базовым тарифам прайса. Точную цену технолог назовёт по фото и размерам.</p>
+            </div>
+            <CostCalculator initialService={content.calculator} />
+          </div>
+        </section>
+      ) : null}
+
+      <ServiceDelivery />
+
+      <ServiceReviews slug={slug} />
+
+      {content ? <ServiceFaq items={content.faq} /> : null}
+
       <CtaBand />
-      <JsonLd data={serviceJsonLd(service)} />
+
+      <JsonLd data={serviceJsonLd(service, content, works)} />
+      {content ? <JsonLd data={faqJsonLd(content.faq)} /> : null}
+      <JsonLd data={breadcrumbJsonLd([{ name: "Главная", href: "/" }, { name: "Услуги", href: "/uslugi" }, { name: service.title, href: `/uslugi/${slug}` }])} />
     </>
   );
 }

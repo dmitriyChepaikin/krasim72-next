@@ -1,21 +1,22 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { CreditCard, MapPin, Package, Truck } from "lucide-react";
 import { CtaBand } from "@/components/site";
 import { CatalogIntro, IconPreviewStrip } from "@/components/catalog-intro";
 import { InfoBentoGrid, InfoSectionHead, InfoStepFlow } from "@/components/info-sections";
-import { deliveryOptions, deliveryOrderSteps, deliveryPaymentMethods } from "@/lib/site-data";
+import { deliveryOptions, deliveryOrderSteps, deliveryPaymentMethods, deliveryTariffs } from "@/lib/site-data";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Оплата и доставка",
-  description: "Способы оплаты порошковой покраски, доставка по Тюмени и области, отправка транспортными компаниями.",
-};
+  description: "Способы оплаты порошковой покраски и доставка по Тюмени и области: забор и развоз своим транспортом в день обращения, отправка транспортными компаниями, тарифы.",
+  path: "/info/dostavka",
+});
 
 export default function DeliveryPage() {
   return (
     <>
       <CatalogIntro
-        crumbs={[{ label: "Главная", href: "/" }, { label: "Информация", href: "/info" }, { label: "Оплата и доставка" }]}
+        crumbs={[{ label: "Главная", href: "/" }, { label: "Информация", href: "/info" }, { label: "Оплата и доставка", href: "/info/dostavka" }]}
         eyebrow="ЛОГИСТИКА"
         title={["Оплата", "и доставка"]}
         lead="Прозрачный порядок расчёта и логистики - до запуска заказа в производство."
@@ -56,6 +57,29 @@ export default function DeliveryPage() {
             text: option.text,
           }))} />
           <p className="info-footnote reveal">Стоимость доставки уточняйте по телефону <a href="tel:+73452494917">+7 (3452) 49-49-17</a> или через <Link href="/kontakti">форму на странице контактов</Link>.</p>
+        </div>
+      </section>
+
+      <section className="section section--white">
+        <div className="container">
+          <InfoSectionHead eyebrow="ТАРИФЫ" title="Стоимость доставки" lead="Фиксированного тарифа нет: цена рейса зависит от габаритов, веса и района. Ориентиры по зонам - в таблице." />
+          <div className="tariff-table reveal" role="table" aria-label="Стоимость доставки по зонам">
+            <div className="tariff-table__row tariff-table__row--head" role="row">
+              <span role="columnheader">Зона</span>
+              <span role="columnheader">Транспорт</span>
+              <span role="columnheader">Срок</span>
+              <span role="columnheader">Стоимость</span>
+            </div>
+            {deliveryTariffs.map((item) => (
+              <div className="tariff-table__row" role="row" key={`${item.zone}-${item.transport}`}>
+                <span role="cell" data-label="Зона">{item.zone}</span>
+                <span role="cell" data-label="Транспорт">{item.transport}</span>
+                <span role="cell" data-label="Срок">{item.terms}</span>
+                <span role="cell" data-label="Стоимость">{item.price}</span>
+              </div>
+            ))}
+          </div>
+          <p className="info-footnote reveal">Предварительную стоимость доставки менеджер назовёт вместе с расчётом заказа - по габаритам и весу партии.</p>
         </div>
       </section>
 

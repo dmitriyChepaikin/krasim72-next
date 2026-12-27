@@ -1,20 +1,21 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { CtaBand } from "@/components/site";
 import { JsonLd, faqJsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/page-shell";
 import { faqItems } from "@/lib/site-data";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Часто задаваемые вопросы",
   description: "13 ответов о порошковой покраске: сроки, гарантия, доставка, подготовка, декоры и первый заказ.",
-};
+  path: "/info/faq",
+});
 
 export default function FaqPage() {
   return (
     <>
       <PageHero
-        crumbs={[{ label: "Главная", href: "/" }, { label: "Информация", href: "/info" }, { label: "Вопросы и ответы" }]}
+        crumbs={[{ label: "Главная", href: "/" }, { label: "Информация", href: "/info" }, { label: "Вопросы и ответы", href: "/info/faq" }]}
         title={<>Всё важное<br />до старта работ</>}
         lead="Собрали ответы, которые чаще всего задают до первого заказа."
       />

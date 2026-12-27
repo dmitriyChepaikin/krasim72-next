@@ -19,6 +19,11 @@
   margin-bottom: 0;
 }
 
+/* точка перед надзаголовком: оранжевая сливается с фоном блока */
+.cta-band .eyebrow--light:before {
+  background: var(--acid);
+}
+
 .cta-band p {
   max-width: 570px;
   color: rgba(255,255,255,.8);
@@ -241,4 +246,7 @@
   border-top: 1px solid var(--line);
   font-size: .78rem;
   font-weight: 800;
+}
+.messenger-icon--max {
+  background: linear-gradient(135deg,#4b7bff,#8f5cff);
 }

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { AlertTriangle, ClipboardCheck, Droplets, ShieldCheck, Wrench } from "lucide-react";
 import { CtaBand } from "@/components/site";
@@ -6,10 +6,11 @@ import { CatalogIntro, IconPreviewStrip } from "@/components/catalog-intro";
 import { BrandCardGrid, InfoAsidePanel, InfoBentoGrid, InfoChecklistGrid, InfoHighlightCard, InfoSectionHead, InfoStepFlow } from "@/components/info-sections";
 import { verifiedFacts, warrantyClaimSteps, warrantyExclusions, warrantySections } from "@/lib/site-data";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Гарантийные обязательства",
   description: "3 года гарантии на отслоение порошкового покрытия при соблюдении правил эксплуатации и технологических требований.",
-};
+  path: "/info/warranty",
+});
 
 const careTips = warrantySections[1].items ?? [];
 const materialRequirements = warrantySections[2].items ?? [];
@@ -18,7 +19,7 @@ export default function WarrantyPage() {
   return (
     <>
       <CatalogIntro
-        crumbs={[{ label: "Главная", href: "/" }, { label: "Информация", href: "/info" }, { label: "Гарантия" }]}
+        crumbs={[{ label: "Главная", href: "/" }, { label: "Информация", href: "/info" }, { label: "Гарантия", href: "/info/warranty" }]}
         eyebrow="ГАРАНТИЯ"
         title={["Гарантийные", "обязательства"]}
         lead="Условия, при которых порошковое покрытие сохраняет защитные и декоративные свойства в эксплуатации."

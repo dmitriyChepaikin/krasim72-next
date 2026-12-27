@@ -1,19 +1,20 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { ArrowUpRight } from "lucide-react";
 import { CtaBand } from "@/components/site";
 import { PageHero } from "@/components/page-shell";
 import { downloadFiles } from "@/lib/site-data";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Файлы для скачивания",
   description: "Образец заявки, договор, прайс-лист и каталог декоров «Полимерные покрытия».",
-};
+  path: "/info/files",
+});
 
 export default function FilesPage() {
   return (
     <>
       <PageHero
-        crumbs={[{ label: "Главная", href: "/" }, { label: "Информация", href: "/info" }, { label: "Файлы" }]}
+        crumbs={[{ label: "Главная", href: "/" }, { label: "Информация", href: "/info" }, { label: "Файлы", href: "/info/files" }]}
         title={<>Документы<br />и шаблоны</>}
         lead="Бланки и справочные материалы для оформления заказа."
       />

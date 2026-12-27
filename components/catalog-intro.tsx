@@ -58,7 +58,7 @@ export function CatalogIntro({ crumbs, eyebrow, title, lead, chips, preview, not
           </aside>
         )}
       </div>
-      <JsonLd data={breadcrumbJsonLd(crumbs.filter((c) => c.href).map((c) => ({ name: c.label, href: c.href! })))} />
+      <JsonLd data={breadcrumbJsonLd(crumbs.flatMap((c) => (c.href ? [{ name: c.label, href: c.href }] : [])))} />
     </section>
   );
 }

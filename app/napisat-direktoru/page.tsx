@@ -1,17 +1,18 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { CtaBand, DirectorForm } from "@/components/site";
 import { PageHero } from "@/components/page-shell";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Написать директору",
   description: "Обращение к руководству «Полимерные покрытия»: предложения, жалобы, нестандартные запросы.",
-};
+  path: "/napisat-direktoru",
+});
 
 export default function DirectorPage() {
   return (
     <>
       <PageHero
-        crumbs={[{ label: "Главная", href: "/" }, { label: "Написать директору" }]}
+        crumbs={[{ label: "Главная", href: "/" }, { label: "Написать директору", href: "/napisat-direktoru" }]}
         title={<>Написать<br />директору</>}
         lead="Канал для предложений, жалоб и вопросов, которые требуют внимания руководства."
       />
