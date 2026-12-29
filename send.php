@@ -25,7 +25,7 @@ $CONFIG = [
     'mail_from'       => 'site@okno72.ru',
     'mail_from_name'  => 'Сайт «Полимерные покрытия»',
     // Куда приходят заявки. Для тестов указан ваш адрес; потом замените на рабочий.
-    'mail_to'         => 'dmitriy7444@mail.ru',
+    'mail_to'         => 'Kvd@krasim72.ru',
     'subject_prefix'  => '[krasim72.ru]',
 
     // 'mail' — штатная функция mail() хостинга; 'smtp' — прямая отправка (см. send.config.example.php).
