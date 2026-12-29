@@ -5,23 +5,33 @@ ErrorDocument 404 /404.html
 
 # Старые адреса сайта — раньше это был redirects() в next.config.mjs.
 <IfModule mod_alias.c>
-  RedirectMatch 301 ^/tseni/?$ /stoimost.html
-  RedirectMatch 301 ^/aktsii-i-skidki/?$ /stoimost.html#promotions
-  RedirectMatch 301 ^/uslugi/obrabotka/?$ /uslugi/peskostrujnaya-obrabotka.html
-  RedirectMatch 301 ^/o-nas/company/?$ /o-nas.html
-  RedirectMatch 301 ^/privacy-policy/?$ /politika.html
-  RedirectMatch 301 ^/uslugi/pokraska-diskov/color/?$ /info/palitra.html
+  RedirectMatch 301 ^/tseni/?$ /stoimost
+  RedirectMatch 301 ^/aktsii-i-skidki/?$ /stoimost#promotions
+  RedirectMatch 301 ^/uslugi/obrabotka/?$ /uslugi/peskostrujnaya-obrabotka
+  RedirectMatch 301 ^/o-nas/company/?$ /o-nas
+  RedirectMatch 301 ^/privacy-policy/?$ /politika
+  RedirectMatch 301 ^/uslugi/pokraska-diskov/color/?$ /info/palitra
   # Служебная папка логов send.php наружу не отдаётся.
   RedirectMatch 404 ^/send-logs/
 </IfModule>
 
-# Статический экспорт: /uslugi/pokraska-diskov → uslugi/pokraska-diskov.html
+# Статический экспорт: /uslugi/pokraska-diskov → uslugi/pokraska-diskov.html.
+# Next рядом с kontakti.html создаёт и каталог kontakti/ (в нём служебные файлы роутера), поэтому
+# адрес без слеша указывает на каталог: без этих двух директив mod_dir делает 301 на /kontakti/,
+# а там нет index.html — получается 403. DirectorySlash Off запрещает mod_dir этот редирект,
+# а AllowNoSlash разрешает mod_rewrite обработать такой запрос вместо mod_dir.
+<IfModule mod_dir.c>
+  DirectorySlash Off
+</IfModule>
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteOptions AllowNoSlash
   RewriteCond %{REQUEST_FILENAME}.html -f
   RewriteRule ^ %{REQUEST_URI}.html [L]
+
+  # /kontakti/ — тот же файл: в каталоге маршрута нет index.html.
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^(.+)/$ /$1.html [L]
 </IfModule>
 
 <FilesMatch "\.(log|ini)$">

@@ -21,9 +21,11 @@ async function postFormData(payload: FormData): Promise<FormSubmitResult> {
       method: "POST",
       body: payload,
     });
-    const data = (await response.json().catch(() => ({}))) as { error?: string };
-    if (!response.ok) {
-      return { ok: false, error: data.error || "Не удалось отправить форму. Попробуйте позже." };
+    // Успех — только явный {"ok":true} от send.php: при сбое PHP может ответить
+    // страницей ошибки со статусом 200, такое нельзя считать отправленной заявкой.
+    const data = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+    if (!response.ok || !data?.ok) {
+      return { ok: false, error: data?.error || "Не удалось отправить форму. Попробуйте позже." };
     }
     return { ok: true };
   } catch {
@@ -75,8 +77,9 @@ export async function submitLeadForm(
   const fileInput = form.querySelector<HTMLInputElement>('input[type="file"][name="file"]');
   const files = fileInput?.files;
   if (files?.length) {
+    // «file[]»: несколько частей с именем «file» PHP не собирает — остаётся только последняя.
     for (const file of Array.from(files)) {
-      payload.append("file", file, file.name);
+      payload.append("file[]", file, file.name);
     }
   }
 

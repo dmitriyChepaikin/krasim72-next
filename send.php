@@ -40,8 +40,10 @@ $CONFIG = [
         'password'  => '',
     ],
 
-    // Домен сайта: заявки с чужих Origin/Referer отклоняются. Пусто — не проверять.
-    'site_host'       => 'krasim72.ru',
+    // Домены сайта: заявки с чужих Origin/Referer отклоняются. Хост, с которого открыт сам
+    // send.php, разрешён всегда — сайт может лежать и на другом домене (тестовый домен хостинга).
+    // Пусто — не проверять.
+    'site_hosts'      => ['krasim72.ru', 'okno72.ru'],
     // Дополнительные разрешённые источники целиком, например 'http://localhost:3000'.
     'allowed_origins' => [],
 
@@ -166,20 +168,41 @@ function rate_limit_ok(array $CONFIG, string $ip): bool
     return $state['count'] <= $limit;
 }
 
-// Хост источника запроса: Origin, иначе Referer. Пусто, если их нет.
-function request_origin_host(): string
+// Хост в нижнем регистре и без порта; IPv6 в квадратных скобках остаётся как есть.
+function normalize_host(string $host): string
 {
-    $origin = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
-    if ($origin !== '') {
-        $parts = parse_url($origin);
-        return strtolower((string)($parts['host'] ?? ''));
+    $host = strtolower(trim($host));
+    if ($host !== '' && $host[0] === '[') {
+        return $host;
     }
-    $referer = (string)($_SERVER['HTTP_REFERER'] ?? '');
-    if ($referer !== '') {
-        $parts = parse_url($referer);
-        return strtolower((string)($parts['host'] ?? ''));
+    return (string)preg_replace('/:\d+$/', '', $host);
+}
+
+// Разрешён ли источник заявки (Origin или Referer): домены сайта и их www., хост, с которого
+// открыт сам send.php, либо полный адрес из allowed_origins.
+function origin_allowed(array $CONFIG, string $origin): bool
+{
+    $allowedOrigins = array_map('strtolower', (array)($CONFIG['allowed_origins'] ?? []));
+    if (in_array(strtolower($origin), $allowedOrigins, true)) {
+        return true;
     }
-    return '';
+    $host = normalize_host((string)(parse_url($origin, PHP_URL_HOST) ?? ''));
+    if ($host === '') {
+        return false;
+    }
+    $allowedHosts = [];
+    $configuredHosts = array_merge(
+        (array)($CONFIG['site_hosts'] ?? []),
+        [(string)($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? '')]
+    );
+    foreach ($configuredHosts as $siteHost) {
+        $siteHost = normalize_host((string)$siteHost);
+        if ($siteHost !== '') {
+            $allowedHosts[] = $siteHost;
+            $allowedHosts[] = 'www.' . $siteHost;
+        }
+    }
+    return in_array($host, $allowedHosts, true);
 }
 
 function mime_for_ext(string $ext): string
@@ -198,25 +221,53 @@ function mime_for_ext(string $ext): string
     return $map[$ext] ?? 'application/octet-stream';
 }
 
-// Собирает приложенные файлы заявки; при нарушении лимитов пишет $error и возвращает пустой массив.
-function collect_files(array $CONFIG, string &$error = ''): array
+// Файлы заявки из $_FILES в едином виде. PHP складывает их по-разному: одна часть «file»
+// даёт скаляры, «file[]» — массивы; несколько частей «file» не собрать вовсе (остаётся
+// последняя), поэтому форма шлёт «file[]», а одиночный «file» тоже принимается.
+function uploaded_files(): array
 {
     if (empty($_FILES['file'])) {
         return [];
     }
+    $item = (array)$_FILES['file'];
+    if (!is_array($item['name'] ?? null)) {
+        return [[
+            'name' => (string)($item['name'] ?? ''),
+            'tmp_name' => (string)($item['tmp_name'] ?? ''),
+            'error' => (int)($item['error'] ?? UPLOAD_ERR_NO_FILE),
+            'size' => (int)($item['size'] ?? 0),
+        ]];
+    }
     $files = [];
-    $indexes = array_keys((array)$_FILES['file']['name']);
-    foreach ($indexes as $index) {
-        $errorCode = (int)($_FILES['file']['error'][$index] ?? UPLOAD_ERR_NO_FILE);
-        if ($errorCode === UPLOAD_ERR_NO_FILE) {
+    foreach (array_keys($item['name']) as $index) {
+        $files[] = [
+            'name' => (string)($item['name'][$index] ?? ''),
+            'tmp_name' => (string)($item['tmp_name'][$index] ?? ''),
+            'error' => (int)($item['error'][$index] ?? UPLOAD_ERR_NO_FILE),
+            'size' => (int)($item['size'][$index] ?? 0),
+        ];
+    }
+    return $files;
+}
+
+// Собирает приложенные файлы заявки; при нарушении лимитов пишет $error и возвращает пустой массив.
+function collect_files(array $CONFIG, string &$error = ''): array
+{
+    $files = [];
+    foreach (uploaded_files() as $upload) {
+        $originalName = $upload['name'];
+        if ($upload['error'] === UPLOAD_ERR_NO_FILE) {
             continue;
         }
-        $originalName = (string)($_FILES['file']['name'][$index] ?? '');
-        if ($errorCode !== UPLOAD_ERR_OK) {
+        if (in_array($upload['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+            $error = 'Файл «' . basename($originalName) . '» слишком большой — пришлите его на почту.';
+            return [];
+        }
+        if ($upload['error'] !== UPLOAD_ERR_OK) {
             $error = 'Не удалось загрузить файл «' . basename($originalName) . '».';
             return [];
         }
-        $size = (int)($_FILES['file']['size'][$index] ?? 0);
+        $size = $upload['size'];
         if ($size <= 0) {
             continue;
         }
@@ -228,7 +279,7 @@ function collect_files(array $CONFIG, string &$error = ''): array
             $error = 'Можно приложить не более ' . $CONFIG['max_files'] . ' файлов.';
             return [];
         }
-        $tmpPath = (string)($_FILES['file']['tmp_name'][$index] ?? '');
+        $tmpPath = $upload['tmp_name'];
         if ($tmpPath === '' || !is_uploaded_file($tmpPath)) {
             $error = 'Загрузка файла прошла некорректно.';
             return [];
@@ -249,6 +300,7 @@ function collect_files(array $CONFIG, string &$error = ''): array
 }
 
 // Письмо: [заголовки без пустой строки на конце, тело]. Вложения — multipart/mixed.
+// Важно: тело только во втором элементе — mail() отклоняет заголовки с двойным переносом.
 function build_message(string $fromEmail, string $fromName, string $replyTo, string $subject, string $bodyText, array $files): array
 {
     $eol = "\r\n";
@@ -259,17 +311,19 @@ function build_message(string $fromEmail, string $fromName, string $replyTo, str
     $headers .= 'MIME-Version: 1.0' . $eol
         . 'X-Mailer: krasim72-send' . $eol;
 
-    $textPart = 'Content-Type: text/plain; charset=UTF-8' . $eol
-        . 'Content-Transfer-Encoding: base64' . $eol . $eol
-        . chunk_split(base64_encode($bodyText));
-
     if (!$files) {
-        $headers .= $textPart;
-        return [$headers, ''];
+        $headers .= 'Content-Type: text/plain; charset=UTF-8' . $eol
+            . 'Content-Transfer-Encoding: base64' . $eol;
+        return [$headers, chunk_split(base64_encode($bodyText))];
     }
 
     $boundary = 'kr72_' . bin2hex(random_bytes(16));
     $headers .= 'Content-Type: multipart/mixed; boundary="' . $boundary . '"' . $eol;
+
+    $textPart = 'Content-Type: text/plain; charset=UTF-8' . $eol
+        . 'Content-Transfer-Encoding: base64' . $eol . $eol
+        . chunk_split(base64_encode($bodyText));
+
     $body = '--' . $boundary . $eol . $textPart . $eol;
     foreach ($files as $file) {
         $safeName = ascii_fallback($file['name']);
@@ -434,14 +488,9 @@ function send_email(array $CONFIG, string $subject, string $bodyText, array $fil
 
 // Поддержка CORS: формы могут отправляться с другого источника (например, локальная разработка).
 $origin = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
-if ($origin !== '') {
-    $siteHost = strtolower(trim((string)($CONFIG['site_host'] ?? '')));
-    $allowed = (array)($CONFIG['allowed_origins'] ?? []);
-    $hostMatches = $siteHost !== '' && strtolower((string)(parse_url($origin, PHP_URL_HOST) ?? '')) === $siteHost;
-    if ($hostMatches || in_array($origin, array_map('strtolower', $allowed), true)) {
-        header('Access-Control-Allow-Origin: ' . $origin);
-        header('Vary: Origin');
-    }
+if ($origin !== '' && origin_allowed($CONFIG, $origin)) {
+    header('Access-Control-Allow-Origin: ' . $origin);
+    header('Vary: Origin');
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
     header('Access-Control-Allow-Methods: POST, OPTIONS');
@@ -453,16 +502,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     respond(['ok' => false, 'error' => 'Метод не поддерживается.'], 405);
 }
 
-// Заявка с чужого сайта — отклоняем.
-$siteHost = strtolower(trim((string)($CONFIG['site_host'] ?? '')));
-$requestHost = request_origin_host();
-if (
-    $siteHost !== '' && $requestHost !== ''
-    && $requestHost !== $siteHost && $requestHost !== 'www.' . $siteHost
-    && !in_array($requestHost, array_map('strtolower', (array)($CONFIG['allowed_origins'] ?? [])), true)
-) {
-    log_write($CONFIG, 'blocked-origin', 'host=' . $requestHost);
-    respond(['ok' => false, 'error' => 'Запрос отклонён.'], 403);
+// Заявка с чужого сайта — отклоняем. Источник: Origin, иначе Referer; нет ни того, ни другого
+// (например, curl) — проверку не делаем.
+if ((array)($CONFIG['site_hosts'] ?? []) !== []) {
+    $requestOrigin = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
+    if ($requestOrigin === '') {
+        $requestOrigin = (string)($_SERVER['HTTP_REFERER'] ?? '');
+    }
+    if ($requestOrigin !== '' && !origin_allowed($CONFIG, $requestOrigin)) {
+        log_write($CONFIG, 'blocked-origin', 'origin=' . clean_line($requestOrigin, 200));
+        respond(['ok' => false, 'error' => 'Запрос отклонён.'], 403);
+    }
 }
 
 $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
@@ -554,6 +604,9 @@ if ($form === 'lead') {
     if ($isEmailContact($contact)) {
         $replyTo = $contact;
     }
+    // Переменные для сообщений об ошибке создаются заранее: в PHP 8 передача несуществующей
+    // переменной по ссылке в параметр string вызывает TypeError.
+    $fileError = '';
     $files = collect_files($CONFIG, $fileError);
     if ($fileError !== '') {
         respond(['ok' => false, 'error' => $fileError], 400);
@@ -605,6 +658,7 @@ $bodyText = implode("\n", $bodyLines);
 
 $subject = trim((string)$CONFIG['subject_prefix'] . ' ' . $formLabels[$form] . ' — ' . $name);
 
+$sendError = '';
 if (!send_email($CONFIG, $subject, $bodyText, $files, $replyTo, $sendError)) {
     log_write($CONFIG, 'send-failed', $sendError . ' form=' . $form);
     respond(['ok' => false, 'error' => 'Не удалось отправить заявку. Попробуйте позже или позвоните нам: +7 (3452) 49-49-17.'], 500);
